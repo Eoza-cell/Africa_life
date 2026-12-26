@@ -39,3 +39,15 @@ Les éléments visuels sont provisoires : ils servent à rendre le prototype jou
 7. Extension progressive à d'autres régions et pays.
 
 > Le monde complet de 15 pays est un objectif à long terme. Il sera construit par zones séparées et optimisées pour les téléphones Android modestes.
+
+
+## Compilation Android
+
+Le workflow GitHub Actions `.github/workflows/android-apk.yml` prépare une compilation APK à chaque push sur `main`. L'APK sera publié comme artefact de la tâche GitHub Actions après une compilation réussie.
+
+- Version moteur : Godot 4.3.0
+- Cible initiale : Android arm64
+- Type : APK de débogage, signé avec une clé temporaire CI
+- Nom du paquet : `com.eoza.africalife`
+
+Cette première compilation sert à vérifier la chaîne technique. Elle ne signifie pas encore que toutes les fonctionnalités du jeu sont terminées.
