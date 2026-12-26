@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "first_name": "",
+    "last_name": "",
+    "birth_date": "",
+    "nationality": "Burkinabè",
+    "birth_city": "",
+    "current_city": "Ouagadougou",
+    "civil_documents": []
+  },
+  "education": {
+    "current_level": "Candidat au BAC",
+    "schools": [],
+    "exams": [],
+    "bac_result": null,
+    "transcripts": [],
+    "diplomas": []
+  },
+  "university": {
+    "institution": null,
+    "program": null,
+    "enrollment_status": "Non inscrit",
+    "records": []
+  },
+  "professional": {
+    "cv": [],
+    "skills": [],
+    "experiences": [],
+    "contracts": []
+  },
+  "finances": {
+    "balance": 0,
+    "currency": "XOF",
+    "income_history": [],
+    "expenses": [],
+    "debts": []
+  },
+  "judicial": {
+    "records": []
+  },
+  "health": {
+    "records": []
+  },
+  "relationships": {
+    "family": [],
+    "friends": [],
+    "contacts": []
+  },
+  "life_history": []
+}
