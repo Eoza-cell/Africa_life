@@ -39,6 +39,14 @@ func _build_world() -> void:
 	ground_mat.roughness = 1.0
 	ground.material_override = ground_mat
 	add_child(ground)
+	var ground_body := StaticBody3D.new()
+	ground_body.position.y = -0.12
+	var ground_collision := CollisionShape3D.new()
+	var ground_shape := BoxShape3D.new()
+	ground_shape.size = Vector3(90, 0.2, 90)
+	ground_collision.shape = ground_shape
+	ground_body.add_child(ground_collision)
+	add_child(ground_body)
 
 	_add_box(Vector3(0, 0.08, -8), Vector3(18, 0.15, 2.2), Color(0.34, 0.32, 0.28))
 	_add_building(Vector3(-9, 0, -13), Vector3(7, 4.2, 6), Color(0.77, 0.57, 0.37))
@@ -48,7 +56,7 @@ func _build_world() -> void:
 	_add_tree(Vector3(-5, 0, -5))
 	_add_tree(Vector3(6, 0, -4))
 	_add_tree(Vector3(18, 0, -7))
-	_add_tree(Vector3(-18, 0, -8)
+	_add_tree(Vector3(-18, 0, -8))
 
 	var sign_label := Label3D.new()
 	sign_label.text = "OUAGADOUGOU  •  BURKINA FASO"
@@ -125,14 +133,11 @@ func _build_player() -> void:
 	body_mesh.material_override = body_mat
 	player.add_child(body_mesh)
 
-	var camera_pivot := Node3D.new()
-	camera_pivot.position = Vector3(0, 2.5, 6.5)
-	player.add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.4, 6.5)
+	camera.position = Vector3(0, 3.2, 7.5)
+	camera.rotation_degrees = Vector3(-14, 0, 0)
 	camera.current = true
-	camera_pivot.add_child(camera)
-	camera.look_at(Vector3(0, 1.2, 0))
+	player.add_child(camera)
 	add_child(player)
 
 func _build_interface() -> void:
@@ -226,6 +231,7 @@ func _set_move(direction: Vector2) -> void:
 
 func _start_game() -> void:
 	intro_panel.visible = false
+	_set_game_active(true)
 	status_label.text = "Jour 1  •  Ouagadougou, Burkina Faso"
 
 func _set_game_active(active: bool) -> void:
