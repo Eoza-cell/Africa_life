@@ -46,6 +46,12 @@ func _ready() -> void:
 	_show_main_menu()
 
 func _build_world() -> void:
+	# La carte procédurale complète d'Ouagadougou remplace l'ancien décor unique.
+	var city_builder = load("res://scripts/ouaga_world_builder.gd").new()
+	city_builder.name = "OuagadougouWorld"
+	add_child(city_builder)
+	city_builder.build_city()
+	return
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
