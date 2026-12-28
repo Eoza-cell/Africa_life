@@ -26,6 +26,7 @@ var character_data: Dictionary = {}
 var game_data: Dictionary = {}
 var is_paused := false
 var place_scan_timer := 0.0
+var city_minimap: Control
 
 const INK := Color("#172321")
 const MUTED := Color("#64716b")
@@ -37,6 +38,8 @@ func _process(delta: float) -> void:
 	if place_scan_timer >= 0.2:
 		place_scan_timer = 0.0
 		_update_nearby_place()
+		if city_minimap != null and player != null:
+			city_minimap.set_player_position(player.global_position)
 
 func _ready() -> void:
 	game_data = SaveManager.load_game()
@@ -367,6 +370,21 @@ func _build_interface() -> void:
 	_build_pause_panel()
 	_build_actions_panel()
 	_build_interaction_panel()
+	_build_city_minimap()
+
+func _build_city_minimap() -> void:
+	var minimap_script = load("res://scripts/city_minimap.gd")
+	if minimap_script == null:
+		return
+	city_minimap = Control.new()
+	city_minimap.set_script(minimap_script)
+	city_minimap.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	city_minimap.offset_left = -170
+	city_minimap.offset_top = -180
+	city_minimap.offset_right = -14
+	city_minimap.offset_bottom = -14
+	city_minimap.z_index = 5
+	get_node("CanvasLayer/Control").add_child(city_minimap)
 
 func _panel_style(color: Color, alpha: float, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
