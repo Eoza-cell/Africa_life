@@ -59,7 +59,7 @@ func _build_environment() -> void:
 	add_child(sun)
 
 func _build_ground() -> void:
-	_add_box(Vector3(0, -0.35, 0), Vector3(440, 0.5, 440), Color("#c9ad7d"), false)
+	_add_box(Vector3(0, -0.35, 0), Vector3(650, 0.5, 650), Color("#c9ad7d"), false)
 	# Grandes zones de terre et végétation discrète pour éviter une carte vide.
 	for i in range(42):
 		var x := rng.randf_range(-205.0, 205.0)
@@ -82,12 +82,15 @@ func _build_roads() -> void:
 
 func _add_road_between(a: Vector3, b: Vector3) -> void:
 	var midpoint := (a + b) * 0.5
-	var length := Vector2(b.x - a.x, b.z - a.z).length() + ROAD_WIDTH
+	var direction := b - a
+	var length := Vector2(direction.x, direction.z).length() + ROAD_WIDTH
+	var angle := atan2(direction.x, direction.z)
 	var road := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(ROAD_WIDTH, 0.12, length) if absf(a.x - b.x) < 0.01 else Vector3(length, 0.12, ROAD_WIDTH)
+	mesh.size = Vector3(ROAD_WIDTH, 0.12, length)
 	road.mesh = mesh
 	road.position = midpoint + Vector3(0, -0.02, 0)
+	road.rotation.y = angle
 	road.material_override = _material(ROAD_COLOR)
 	add_child(road)
 	# Ligne centrale discontinue, limitée en nombre de pièces.
@@ -97,9 +100,10 @@ func _add_road_between(a: Vector3, b: Vector3) -> void:
 		var point := a.lerp(b, t) + Vector3(0, 0.07, 0)
 		var mark := MeshInstance3D.new()
 		var mark_mesh := BoxMesh.new()
-		mark_mesh.size = Vector3(0.18, 0.025, 3.0) if absf(a.x - b.x) < 0.01 else Vector3(3.0, 0.025, 0.18)
+		mark_mesh.size = Vector3(0.18, 0.025, 3.0)
 		mark.mesh = mark_mesh
 		mark.position = point
+		mark.rotation.y = angle
 		mark.material_override = _material(Color("#e8dfc6"))
 		add_child(mark)
 
