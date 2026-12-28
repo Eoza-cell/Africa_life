@@ -616,12 +616,12 @@ func _open_school_menu() -> void:
 	box.add_child(revise_button)
 	var bac_button := _button("COMMENCER LES ÉPREUVES DU BAC", true)
 	bac_button.disabled = not bool(record["enrolled"]) or int(record["study_points"]) < 60 or bool(record["exam_attempted"])
-	bac_button.pressed.connect(_start_bac_exam)
 	if bool(record["exam_active"]):
 		bac_button.text = "REPRENDRE L'ÉPREUVE DU BAC"
 		bac_button.disabled = false
-		bac_button.pressed.disconnect(_start_bac_exam)
 		bac_button.pressed.connect(_show_bac_question)
+	else:
+		bac_button.pressed.connect(_start_bac_exam)
 	box.add_child(bac_button)
 	if str(character_data.get("bac_result","")) == "Admis":
 		for branch in ["Sciences et technologies","Économie et gestion","Lettres et sciences humaines","Arts et communication"]:
