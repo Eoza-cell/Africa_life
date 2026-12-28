@@ -539,6 +539,15 @@ func _open_nearby_place() -> void:
 	box.move_child(box.get_child(box.get_child_count() - 1), 2)
 
 func _perform_place_activity(place_id: String) -> void:
+	if place_id.begins_with("sector_"):
+		var history: Array = character_data.get("life_history", [])
+		history.append("Découverte du quartier : " + str(current_place.get("name", "Ouagadougou")))
+		character_data["life_history"] = history
+		_set_status("Tu découvres " + str(current_place.get("name", "ce quartier")) + ".")
+		_save_game()
+		_refresh_dossier()
+		interaction_panel.visible = false
+		return
 	var action_id := ""
 	match place_id:
 		"market", "cafe":
