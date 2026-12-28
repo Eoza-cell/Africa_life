@@ -1,6 +1,7 @@
 extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
+const LocationRegistry = preload("res://scripts/district_locations.gd")
 
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -10,6 +11,11 @@ var creator_panel: PanelContainer
 var dossier_panel: PanelContainer
 var pause_panel: PanelContainer
 var actions_panel: PanelContainer
+var interaction_panel: PanelContainer
+var interaction_button: Button
+var interaction_title: Label
+var interaction_description: Label
+var current_place: Dictionary = {}
 var status_label: Label
 var dossier_content: VBoxContainer
 var first_name_input: LineEdit
@@ -23,6 +29,9 @@ const INK := Color("#172321")
 const MUTED := Color("#64716b")
 const PAPER := Color("#f4f0e6")
 const GREEN := Color("#176b4b")
+
+func _process(_delta: float) -> void:
+	_update_nearby_place()
 
 func _ready() -> void:
 	game_data = SaveManager.load_game()
@@ -267,6 +276,11 @@ func _build_interface() -> void:
 	actions_button.custom_minimum_size = Vector2(78, 42)
 	actions_button.pressed.connect(_toggle_actions)
 	top_row.add_child(actions_button)
+	interaction_button = _button("INTERAGIR", true)
+	interaction_button.custom_minimum_size = Vector2(90, 42)
+	interaction_button.disabled = true
+	interaction_button.pressed.connect(_open_nearby_place)
+	top_row.add_child(interaction_button)
 	var pause_button := _button("Ⅱ", false)
 	pause_button.custom_minimum_size = Vector2(48, 42)
 	pause_button.pressed.connect(_toggle_pause)
@@ -339,6 +353,7 @@ func _build_interface() -> void:
 	_build_creator()
 	_build_pause_panel()
 	_build_actions_panel()
+	_build_interaction_panel()
 
 func _panel_style(color: Color, alpha: float, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -467,6 +482,78 @@ func _build_pause_panel() -> void:
 	menu.pressed.connect(_show_main_menu)
 	box.add_child(menu)
 
+func _build_interaction_panel() -> void:
+	interaction_panel = _center_panel(get_node("CanvasLayer/Control"), Vector2(370, 300))
+	interaction_panel.visible = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	interaction_panel.add_child(box)
+	interaction_title = _field_label("LIEU")
+	interaction_title.add_theme_font_size_override("font_size", 23)
+	box.add_child(interaction_title)
+	interaction_description = _field_label("")
+	interaction_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(interaction_description)
+	var close_button := _button("FERMER", false)
+	close_button.pressed.connect(func(): interaction_panel.visible = false)
+	box.add_child(close_button)
+
+func _update_nearby_place() -> void:
+	if interaction_button == null or player == null:
+		return
+	if character_data.is_empty() or is_paused or overlay.visible:
+		interaction_button.disabled = true
+		return
+	current_place = LocationRegistry.nearest_place(player.global_position)
+	interaction_button.disabled = current_place.is_empty()
+	if current_place.is_empty():
+		interaction_button.text = "INTERAGIR"
+	else:
+		interaction_button.text = "VISITER : " + str(current_place.get("name", "LIEU"))
+
+func _open_nearby_place() -> void:
+	if current_place.is_empty():
+		return
+	interaction_panel.visible = true
+	interaction_title.text = str(current_place.get("name", "Lieu"))
+	interaction_description.text = str(current_place.get("description", ""))
+	dossier_panel.visible = false
+	actions_panel.visible = false
+	for child in interaction_panel.get_child(0).get_children():
+		if child is Button and child.text != "FERMER":
+			child.queue_free()
+	var box: VBoxContainer = interaction_panel.get_child(0)
+	for activity in current_place.get("activities", []):
+		var action_button := _button(str(activity), true)
+		action_button.pressed.connect(_perform_place_activity.bind(str(current_place.get("id", ""))))
+		box.add_child(action_button)
+	box.move_child(box.get_child(box.get_child_count() - 1), 2)
+
+func _perform_place_activity(place_id: String) -> void:
+	var action_id := ""
+	match place_id:
+		"market", "cafe":
+			action_id = "meal"
+		"clinic":
+			action_id = "rest"
+		"school":
+			action_id = "study"
+		"bus":
+			_set_status("Les lignes et déplacements en bus seront ajoutés dans une prochaine version.")
+			return
+	if action_id.is_empty():
+		return
+	var result: Dictionary = LifeSystems.perform_action(character_data, action_id)
+	_set_status(str(result.get("message", "Action terminée.")))
+	if bool(result.get("ok", false)):
+		var history: Array = character_data.get("life_history", [])
+		history.append("%s : %s" % [str(current_place.get("name", "Lieu")), str(result.get("history", ""))])
+		character_data["life_history"] = history
+		_save_game()
+		_refresh_hud()
+		_refresh_dossier()
+	interaction_panel.visible = false
+
 func _build_actions_panel() -> void:
 	actions_panel = _center_panel(get_node("CanvasLayer/Control"), Vector2(390, 390))
 	actions_panel.visible = false
@@ -587,6 +674,7 @@ func _enter_world() -> void:
 	creator_panel.visible = false
 	pause_panel.visible = false
 	actions_panel.visible = false
+	interaction_panel.visible = false
 	is_paused = false
 	player.set_movement_enabled(true)
 	_refresh_hud()
