@@ -1,11 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "identity": {
     "first_name": "",
     "last_name": "",
     "birth_date": "",
+    "age": 18,
     "nationality": "Burkinabè",
-    "birth_city": "",
+    "birth_city": "Ouagadougou",
     "current_city": "Ouagadougou",
     "civil_documents": []
   },
@@ -15,26 +16,25 @@
     "exams": [],
     "bac_result": null,
     "transcripts": [],
-    "diplomas": []
-  },
-  "university": {
-    "institution": null,
+    "diplomas": [],
+    "university": null,
     "program": null,
-    "enrollment_status": "Non inscrit",
-    "records": []
+    "attendance": []
   },
   "professional": {
     "cv": [],
     "skills": [],
     "experiences": [],
-    "contracts": []
+    "contracts": [],
+    "applications": []
   },
   "finances": {
-    "balance": 0,
+    "balance": 15000,
     "currency": "XOF",
     "income_history": [],
     "expenses": [],
-    "debts": []
+    "debts": [],
+    "assets": []
   },
   "judicial": {
     "records": []
@@ -45,7 +45,14 @@
   "relationships": {
     "family": [],
     "friends": [],
-    "contacts": []
+    "contacts": [],
+    "reputation": 0
   },
+  "housing": {
+    "home": null,
+    "rent": 0,
+    "utilities": []
+  },
+  "inventory": [],
   "life_history": []
 }
