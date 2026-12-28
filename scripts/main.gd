@@ -4,239 +4,530 @@ const PlayerScript = preload("res://scripts/player.gd")
 
 var player: CharacterBody3D
 var hud: CanvasLayer
+var overlay: ColorRect
+var menu_panel: PanelContainer
+var creator_panel: PanelContainer
 var dossier_panel: PanelContainer
-var intro_panel: PanelContainer
+var pause_panel: PanelContainer
 var status_label: Label
-var move_vector := Vector2.ZERO
+var dossier_content: VBoxContainer
+var first_name_input: LineEdit
+var last_name_input: LineEdit
+var age_input: SpinBox
+var character_data: Dictionary = {}
+var game_data: Dictionary = {}
+var is_paused := false
+
+const INK := Color("#172321")
+const MUTED := Color("#64716b")
+const PAPER := Color("#f4f0e6")
+const GREEN := Color("#176b4b")
 
 func _ready() -> void:
+	game_data = SaveManager.load_game()
+	character_data = game_data.get("character", {})
 	_build_world()
 	_build_player()
 	_build_interface()
-	_set_game_active(false)
+	_refresh_hud()
+	_show_main_menu()
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = ProceduralSkyMaterial.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.78, 0.82, 0.88)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_color = Color("#e8d8b7")
+	env.ambient_light_energy = 0.72
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
 	add_child(sun)
 
-	var ground := MeshInstance3D.new()
-	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(90, 90)
-	ground.mesh = ground_mesh
-	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.72, 0.61, 0.43)
-	ground_mat.roughness = 1.0
-	ground.material_override = ground_mat
-	add_child(ground)
-	var ground_body := StaticBody3D.new()
-	ground_body.position.y = -0.12
-	var ground_collision := CollisionShape3D.new()
-	var ground_shape := BoxShape3D.new()
-	ground_shape.size = Vector3(90, 0.2, 90)
-	ground_collision.shape = ground_shape
-	ground_body.add_child(ground_collision)
-	add_child(ground_body)
+	_add_static_box(Vector3(0, -0.18, 0), Vector3(110, 0.3, 110), Color("#c9ad7d"))
+	_add_static_box(Vector3(0, -0.005, -8), Vector3(90, 0.08, 8), Color("#444746"))
+	_add_static_box(Vector3(0, 0.045, -8), Vector3(90, 0.025, 0.12), Color("#e5d9ad"), false)
+	_add_static_box(Vector3(0, 0.02, -13), Vector3(90, 0.12, 1.8), Color("#d8c39b"))
+	_add_static_box(Vector3(0, 0.02, -3), Vector3(90, 0.12, 1.8), Color("#d8c39b"))
 
-	_add_box(Vector3(0, 0.08, -8), Vector3(18, 0.15, 2.2), Color(0.34, 0.32, 0.28))
-	_add_building(Vector3(-9, 0, -13), Vector3(7, 4.2, 6), Color(0.77, 0.57, 0.37))
-	_add_building(Vector3(9, 0, -15), Vector3(8, 5.0, 7), Color(0.84, 0.72, 0.53))
-	_add_building(Vector3(-15, 0, 4), Vector3(6, 3.6, 7), Color(0.71, 0.48, 0.31))
-	_add_building(Vector3(15, 0, 5), Vector3(7, 4.0, 7), Color(0.82, 0.66, 0.46))
-	_add_tree(Vector3(-5, 0, -5))
-	_add_tree(Vector3(6, 0, -4))
-	_add_tree(Vector3(18, 0, -7))
-	_add_tree(Vector3(-18, 0, -8))
+	for i in range(-4, 5):
+		var x := float(i) * 10.0
+		_add_building(Vector3(x - 3.0, 0, -23), Vector3(5.8, 4.0 + float((i + 4) % 3), 7.0), _building_color(i))
+		_add_building(Vector3(x + 2.0, 0, 13), Vector3(5.5, 3.4 + float((i + 2) % 3) * 0.5, 6.5), _building_color(i + 2))
+		_add_street_light(Vector3(x, 0, -2.0))
+		_add_tree(Vector3(x + 4.5, 0, -5.0))
+	_add_market_stall(Vector3(-5, 0, -5))
+	_add_market_stall(Vector3(5, 0, -5))
+	_add_sign(Vector3(0, 4.0, -17), "QUARTIER CENTRAL  •  OUAGADOUGOU")
+	_add_static_box(Vector3(0, 0.02, 2), Vector3(12, 0.12, 0.25), Color("#a68b62"))
 
-	var sign_label := Label3D.new()
-	sign_label.text = "OUAGADOUGOU  •  BURKINA FASO"
-	sign_label.position = Vector3(0, 3.8, -19)
-	sign_label.font_size = 42
-	sign_label.modulate = Color(0.22, 0.13, 0.08)
-	add_child(sign_label)
+func _building_color(seed_value: int) -> Color:
+	var palette := [Color("#d9b58a"), Color("#c98f61"), Color("#e0c9a0"), Color("#b97e58"), Color("#d3a878")]
+	return palette[posmod(seed_value, palette.size())]
 
-func _add_box(pos: Vector3, dimensions: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
-	body.position = pos
+func _add_static_box(pos: Vector3, dimensions: Vector3, color: Color, collision_enabled := true) -> void:
+	var root: Node3D = StaticBody3D.new() if collision_enabled else Node3D.new()
+	root.position = pos
 	var mesh_instance := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = dimensions
-	mesh_instance.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh_instance.material_override = mat
-	body.add_child(mesh_instance)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = dimensions
-	collision.shape = shape
-	body.add_child(collision)
-	add_child(body)
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.92
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	if collision_enabled:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		collision.shape = shape
+		root.add_child(collision)
+	add_child(root)
 
 func _add_building(pos: Vector3, dimensions: Vector3, color: Color) -> void:
-	_add_box(pos + Vector3(0, dimensions.y / 2.0, 0), dimensions, color)
-	_add_box(pos + Vector3(0, dimensions.y + 0.12, 0), Vector3(dimensions.x + 0.35, 0.25, dimensions.z + 0.35), Color(0.38, 0.22, 0.15))
+	_add_static_box(pos + Vector3(0, dimensions.y * 0.5, 0), dimensions, color)
+	_add_static_box(pos + Vector3(0, dimensions.y + 0.13, 0), Vector3(dimensions.x + 0.35, 0.26, dimensions.z + 0.35), Color("#75503b"), false)
+	for floor_index in range(maxi(1, int(dimensions.y / 1.7))):
+		for side in [-1.0, 1.0]:
+			_add_static_box(pos + Vector3(side * dimensions.x * 0.24, 1.1 + floor_index * 1.65, -dimensions.z * 0.505), Vector3(0.9, 0.72, 0.06), Color("#7c9b9b"), false)
+	_add_static_box(pos + Vector3(0, 0.75, -dimensions.z * 0.51), Vector3(1.15, 1.5, 0.08), Color("#65432f"), false)
 
 func _add_tree(pos: Vector3) -> void:
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.16
-	trunk_mesh.bottom_radius = 0.22
+	trunk_mesh.top_radius = 0.13
+	trunk_mesh.bottom_radius = 0.2
 	trunk_mesh.height = 1.8
 	trunk.mesh = trunk_mesh
 	trunk.position = pos + Vector3(0, 0.9, 0)
 	var trunk_mat := StandardMaterial3D.new()
-	trunk_mat.albedo_color = Color(0.31, 0.19, 0.11)
+	trunk_mat.albedo_color = Color("#69452c")
 	trunk.material_override = trunk_mat
 	add_child(trunk)
 	var crown := MeshInstance3D.new()
 	var crown_mesh := SphereMesh.new()
-	crown_mesh.radius = 1.15
-	crown_mesh.height = 2.0
+	crown_mesh.radius = 1.25
+	crown_mesh.height = 2.1
 	crown.mesh = crown_mesh
 	crown.position = pos + Vector3(0, 2.25, 0)
 	var crown_mat := StandardMaterial3D.new()
-	crown_mat.albedo_color = Color(0.23, 0.39, 0.19)
+	crown_mat.albedo_color = Color("#537247")
 	crown.material_override = crown_mat
 	add_child(crown)
+
+func _add_street_light(pos: Vector3) -> void:
+	_add_static_box(pos + Vector3(0, 2.0, 0), Vector3(0.12, 4.0, 0.12), Color("#343c3a"), false)
+	_add_static_box(pos + Vector3(0.35, 3.8, 0), Vector3(0.85, 0.12, 0.22), Color("#343c3a"), false)
+
+func _add_market_stall(pos: Vector3) -> void:
+	_add_static_box(pos + Vector3(0, 0.65, 0), Vector3(2.4, 1.3, 1.4), Color("#a36b42"), false)
+	_add_static_box(pos + Vector3(0, 1.45, 0), Vector3(2.8, 0.16, 1.8), Color("#b64e36"), false)
+
+func _add_sign(pos: Vector3, text_value: String) -> void:
+	var sign_label := Label3D.new()
+	sign_label.text = text_value
+	sign_label.position = pos
+	sign_label.font_size = 38
+	sign_label.modulate = Color("#fff1cf")
+	sign_label.outline_size = 8
+	add_child(sign_label)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.1, 1)
+	player.position = Vector3(0, 1.0, 2)
 	player.set_script(PlayerScript)
-
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
 	capsule.height = 1.8
 	collision.shape = capsule
 	player.add_child(collision)
-
 	var body_mesh := MeshInstance3D.new()
 	var capsule_mesh := CapsuleMesh.new()
 	capsule_mesh.radius = 0.38
 	capsule_mesh.height = 1.8
 	body_mesh.mesh = capsule_mesh
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.18, 0.31, 0.55)
-	body_mesh.material_override = body_mat
+	var body_material := StandardMaterial3D.new()
+	body_material.albedo_color = Color("#245b82")
+	body_mesh.material_override = body_material
 	player.add_child(body_mesh)
-
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 3.2, 7.5)
-	camera.rotation_degrees = Vector3(-14, 0, 0)
+	camera.position = Vector3(0, 4.0, 7.8)
+	camera.rotation_degrees = Vector3(-20, 0, 0)
 	camera.current = true
+	camera.fov = 68
 	player.add_child(camera)
 	add_child(player)
 
 func _build_interface() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(root)
 
-	var top := Label.new()
-	top.text = "AFRICA LIFE   |   OUAGADOUGOU"
-	top.position = Vector2(24, 18)
-	top.add_theme_font_size_override("font_size", 25)
-	top.add_theme_color_override("font_color", Color(1, 1, 1))
-	hud.add_child(top)
-
+	var top := PanelContainer.new()
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left = 14
+	top.offset_top = 12
+	top.offset_right = -14
+	top.offset_bottom = 72
+	top.add_theme_stylebox_override("panel", _panel_style(Color("#172321"), 0.92, 18))
+	root.add_child(top)
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 12)
+	top.add_child(top_row)
+	var brand := Label.new()
+	brand.text = "AFRICA LIFE"
+	brand.add_theme_font_size_override("font_size", 20)
+	brand.add_theme_color_override("font_color", Color("#fff5df"))
+	top_row.add_child(brand)
 	status_label = Label.new()
-	status_label.text = "Prototype — début de parcours"
-	status_label.position = Vector2(25, 55)
-	status_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	hud.add_child(status_label)
-
-	var dossier_button := _make_button("DOSSIERS", Vector2(-180, 18), Vector2(155, 52))
-	dossier_button.anchor_left = 1.0
-	dossier_button.anchor_right = 1.0
-	dossier_button.pressed.connect(_toggle_dossiers)
-	hud.add_child(dossier_button)
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_label.add_theme_color_override("font_color", Color("#e4d6b7"))
+	top_row.add_child(status_label)
+	var dossier_button := _button("DOSSIER", false)
+	dossier_button.pressed.connect(_toggle_dossier)
+	top_row.add_child(dossier_button)
+	var save_button := _button("SAUVER", true)
+	save_button.pressed.connect(_save_game)
+	top_row.add_child(save_button)
+	var pause_button := _button("Ⅱ", false)
+	pause_button.pressed.connect(_toggle_pause)
+	top_row.add_child(pause_button)
 
 	dossier_panel = PanelContainer.new()
-	dossier_panel.position = Vector2(25, 105)
-	dossier_panel.size = Vector2(390, 390)
+	dossier_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	dossier_panel.offset_left = -340
+	dossier_panel.offset_top = -245
+	dossier_panel.offset_right = -14
+	dossier_panel.offset_bottom = 245
 	dossier_panel.visible = false
-	hud.add_child(dossier_panel)
-	var dossier_text := Label.new()
-	dossier_text.text = "DOSSIER PERSONNEL\n\nIdentité : à compléter\nNationalité : Burkinabè\nVille de départ : Ouagadougou\n\nÉTUDES\nNiveau : candidat au BAC\nRésultat : en attente\nOrientation : à déterminer\n\nFINANCES\nSolde : à définir\nRevenus : aucun\n\nPARCOURS\nVotre histoire commencera à la création du personnage."
-	dossier_text.add_theme_font_size_override("font_size", 18)
-	dossier_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dossier_panel.add_child(dossier_text)
+	dossier_panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 0.98, 18))
+	root.add_child(dossier_panel)
+	var dossier_box := VBoxContainer.new()
+	dossier_box.add_theme_constant_override("separation", 10)
+	dossier_panel.add_child(dossier_box)
+	var dossier_title := Label.new()
+	dossier_title.text = "MON DOSSIER"
+	dossier_title.add_theme_font_size_override("font_size", 22)
+	dossier_title.add_theme_color_override("font_color", INK)
+	dossier_box.add_child(dossier_title)
+	dossier_content = VBoxContainer.new()
+	dossier_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dossier_box.add_child(dossier_content)
+	var close_dossier := _button("FERMER", true)
+	close_dossier.pressed.connect(_toggle_dossier)
+	dossier_box.add_child(close_dossier)
 
 	var controls := HBoxContainer.new()
-	controls.position = Vector2(24, -95)
-	controls.anchor_top = 1.0
-	controls.anchor_bottom = 1.0
-	controls.add_theme_constant_override("separation", 8)
-	hud.add_child(controls)
-	var directions := [
-		["◀", Vector2(-1, 0)],
-		["▲", Vector2(0, -1)],
-		["▼", Vector2(0, 1)],
-		["▶", Vector2(1, 0)]
-	]
-	for item in directions:
-		var button := Button.new()
-		button.text = item[0]
-		button.custom_minimum_size = Vector2(64, 64)
-		button.button_down.connect(_set_move.bind(item[1]))
-		button.button_up.connect(_set_move.bind(Vector2.ZERO))
-		controls.add_child(button)
+	controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	controls.offset_left = 18
+	controls.offset_top = -154
+	controls.offset_right = 238
+	controls.offset_bottom = -18
+	controls.add_theme_constant_override("separation", 6)
+	root.add_child(controls)
+	var left_column := VBoxContainer.new()
+	left_column.add_theme_constant_override("separation", 5)
+	controls.add_child(left_column)
+	var up := _button("▲", false)
+	up.custom_minimum_size = Vector2(62, 58)
+	up.button_down.connect(_set_move.bind(Vector2(0, -1)))
+	up.button_up.connect(_set_move.bind(Vector2.ZERO))
+	left_column.add_child(up)
+	var horizontal := HBoxContainer.new()
+	horizontal.add_theme_constant_override("separation", 5)
+	left_column.add_child(horizontal)
+	var left := _button("◀", false)
+	left.custom_minimum_size = Vector2(62, 58)
+	left.button_down.connect(_set_move.bind(Vector2(-1, 0)))
+	left.button_up.connect(_set_move.bind(Vector2.ZERO))
+	horizontal.add_child(left)
+	var down := _button("▼", false)
+	down.custom_minimum_size = Vector2(62, 58)
+	down.button_down.connect(_set_move.bind(Vector2(0, 1)))
+	down.button_up.connect(_set_move.bind(Vector2.ZERO))
+	horizontal.add_child(down)
+	var right := _button("▶", false)
+	right.custom_minimum_size = Vector2(62, 58)
+	right.button_down.connect(_set_move.bind(Vector2(1, 0)))
+	right.button_up.connect(_set_move.bind(Vector2.ZERO))
+	horizontal.add_child(right)
 
-	intro_panel = PanelContainer.new()
-	intro_panel.set_anchors_preset(Control.PRESET_CENTER)
-	intro_panel.position = Vector2(-260, -155)
-	intro_panel.size = Vector2(520, 310)
-	hud.add_child(intro_panel)
-	var intro_box := VBoxContainer.new()
-	intro_box.add_theme_constant_override("separation", 14)
-	intro_panel.add_child(intro_box)
-	var intro_title := Label.new()
-	intro_title.text = "BIENVENUE DANS AFRICA LIFE"
-	intro_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	intro_title.add_theme_font_size_override("font_size", 26)
-	intro_box.add_child(intro_title)
-	var intro_desc := Label.new()
-	intro_desc.text = "Une nouvelle vie commence à Ouagadougou.\nExplorez cette première zone et consultez votre dossier."
-	intro_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	intro_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro_box.add_child(intro_desc)
-	var start_button := Button.new()
-	start_button.text = "COMMENCER"
-	start_button.custom_minimum_size = Vector2(0, 58)
-	start_button.pressed.connect(_start_game)
-	intro_box.add_child(start_button)
+	overlay = ColorRect.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.color = Color(0.04, 0.07, 0.06, 0.72)
+	root.add_child(overlay)
+	_build_menu()
+	_build_creator()
+	_build_pause_panel()
 
-func _make_button(caption: String, pos: Vector2, dimensions: Vector2) -> Button:
+func _panel_style(color: Color, alpha: float, radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color.r, color.g, color.b, alpha)
+	style.corner_radius_top_left = radius
+	style.corner_radius_top_right = radius
+	style.corner_radius_bottom_left = radius
+	style.corner_radius_bottom_right = radius
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
+	return style
+
+func _button(caption: String, primary: bool) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.position = pos
-	button.size = dimensions
+	button.custom_minimum_size = Vector2(104, 46)
+	button.add_theme_font_size_override("font_size", 15)
+	button.add_theme_color_override("font_color", Color("#fff8e9"))
+	button.add_theme_stylebox_override("normal", _panel_style(GREEN if primary else Color("#394844"), 1.0, 10))
+	button.add_theme_stylebox_override("hover", _panel_style(Color("#27835e") if primary else Color("#53645e"), 1.0, 10))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("#0e4e37"), 1.0, 10))
 	return button
 
+func _center_panel(parent: Control, dimensions: Vector2) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -dimensions.x / 2.0
+	panel.offset_top = -dimensions.y / 2.0
+	panel.offset_right = dimensions.x / 2.0
+	panel.offset_bottom = dimensions.y / 2.0
+	panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 1.0, 22))
+	parent.add_child(panel)
+	return panel
+
+func _build_menu() -> void:
+	menu_panel = _center_panel(overlay, Vector2(430, 360))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	menu_panel.add_child(box)
+	var title := Label.new()
+	title.text = "AFRICA LIFE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", INK)
+	box.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "UNE VIE. MILLE POSSIBILITÉS."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color", MUTED)
+	box.add_child(subtitle)
+	var continue_button := _button("CONTINUER MA VIE", true)
+	continue_button.visible = SaveManager.has_save()
+	continue_button.pressed.connect(_continue_game)
+	box.add_child(continue_button)
+	var new_button := _button("COMMENCER UNE NOUVELLE VIE", false)
+	new_button.pressed.connect(_show_creator)
+	box.add_child(new_button)
+	var note := Label.new()
+	note.text = "Ouagadougou, Burkina Faso  •  Version fondation"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_color_override("font_color", MUTED)
+	box.add_child(note)
+
+func _build_creator() -> void:
+	creator_panel = _center_panel(overlay, Vector2(440, 440))
+	creator_panel.visible = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	creator_panel.add_child(box)
+	var title := Label.new()
+	title.text = "CRÉER TON PERSONNAGE"
+	title.add_theme_font_size_override("font_size", 25)
+	title.add_theme_color_override("font_color", INK)
+	box.add_child(title)
+	box.add_child(_field_label("Prénom"))
+	first_name_input = LineEdit.new()
+	first_name_input.placeholder_text = "Ex. Amadou"
+	box.add_child(first_name_input)
+	box.add_child(_field_label("Nom"))
+	last_name_input = LineEdit.new()
+	last_name_input.placeholder_text = "Ex. Traoré"
+	box.add_child(last_name_input)
+	box.add_child(_field_label("Âge au début de l'histoire"))
+	age_input = SpinBox.new()
+	age_input.min_value = 16
+	age_input.max_value = 35
+	age_input.value = 18
+	age_input.custom_minimum_size.y = 44
+	box.add_child(age_input)
+	var info := Label.new()
+	info.text = "Nationalité : Burkinabè\nVille de départ : Ouagadougou"
+	info.add_theme_color_override("font_color", MUTED)
+	box.add_child(info)
+	var start := _button("VALIDER ET COMMENCER", true)
+	start.pressed.connect(_create_character)
+	box.add_child(start)
+	var back := _button("RETOUR", false)
+	back.pressed.connect(_show_main_menu)
+	box.add_child(back)
+
+func _build_pause_panel() -> void:
+	pause_panel = _center_panel(overlay, Vector2(360, 260))
+	pause_panel.visible = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	pause_panel.add_child(box)
+	var title := Label.new()
+	title.text = "PAUSE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", INK)
+	box.add_child(title)
+	var resume := _button("REPRENDRE", true)
+	resume.pressed.connect(_toggle_pause)
+	box.add_child(resume)
+	var save := _button("SAUVEGARDER", false)
+	save.pressed.connect(_save_game)
+	box.add_child(save)
+	var menu := _button("MENU PRINCIPAL", false)
+	menu.pressed.connect(_show_main_menu)
+	box.add_child(menu)
+
+func _field_label(value: String) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_color_override("font_color", INK)
+	return label
+
+func _show_main_menu() -> void:
+	overlay.visible = true
+	menu_panel.visible = true
+	creator_panel.visible = false
+	pause_panel.visible = false
+	player.set_movement_enabled(false)
+	is_paused = true
+
+func _show_creator() -> void:
+	menu_panel.visible = false
+	creator_panel.visible = true
+	pause_panel.visible = false
+	first_name_input.text = ""
+	last_name_input.text = ""
+
+func _create_character() -> void:
+	var first_name := first_name_input.text.strip_edges()
+	var last_name := last_name_input.text.strip_edges()
+	if first_name.is_empty() or last_name.is_empty():
+		_set_status("Renseigne le prénom et le nom pour continuer.")
+		return
+	character_data = {
+		"first_name": first_name,
+		"last_name": last_name,
+		"age": int(age_input.value),
+		"nationality": "Burkinabè",
+		"birth_city": "Ouagadougou",
+		"current_city": "Ouagadougou",
+		"family_status": "À découvrir",
+		"education_level": "Candidat au BAC",
+		"bac_result": "En attente",
+		"university": "Non inscrit",
+		"balance": 15000,
+		"currency": "XOF",
+		"day": 1,
+		"hour": 7.0,
+		"life_history": ["Début d'une nouvelle étape de vie à Ouagadougou."]
+	}
+	game_data = {"character": character_data, "world": {"district": "Quartier central", "day": 1}}
+	_save_game()
+	_enter_world()
+
+func _continue_game() -> void:
+	game_data = SaveManager.load_game()
+	character_data = game_data.get("character", {})
+	if character_data.is_empty():
+		_show_creator()
+		return
+	_enter_world()
+
+func _enter_world() -> void:
+	overlay.visible = false
+	menu_panel.visible = false
+	creator_panel.visible = false
+	pause_panel.visible = false
+	is_paused = false
+	player.set_movement_enabled(true)
+	_refresh_hud()
+	_refresh_dossier()
+	_set_status("Jour %s  •  Ouagadougou" % str(character_data.get("day", 1)))
+
+func _toggle_dossier() -> void:
+	dossier_panel.visible = not dossier_panel.visible
+	if dossier_panel.visible:
+		_refresh_dossier()
+
+func _refresh_dossier() -> void:
+	for child in dossier_content.get_children():
+		child.queue_free()
+	var sections := [
+		["IDENTITÉ", "%s %s\nÂge : %s ans\nNationalité : %s\nVille : %s" % [character_data.get("first_name", "—"), character_data.get("last_name", ""), str(character_data.get("age", "—")), character_data.get("nationality", "—"), character_data.get("current_city", "—")]],
+		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—")]],
+		["FINANCES", "Solde : %s %s" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF")]],
+		["PARCOURS", "Jour %s\n%s" % [str(character_data.get("day", 1)), _latest_history()]]
+	]
+	for section in sections:
+		var heading := Label.new()
+		heading.text = section[0]
+		heading.add_theme_font_size_override("font_size", 15)
+		heading.add_theme_color_override("font_color", GREEN)
+		dossier_content.add_child(heading)
+		var content := Label.new()
+		content.text = section[1]
+		content.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		content.add_theme_color_override("font_color", INK)
+		dossier_content.add_child(content)
+
+func _latest_history() -> String:
+	var history: Array = character_data.get("life_history", [])
+	if history.is_empty():
+		return "Aucun événement enregistré."
+	return str(history[history.size() - 1])
+
+func _refresh_hud() -> void:
+	if status_label == null:
+		return
+	if character_data.is_empty():
+		status_label.text = "OUAGADOUGOU  •  NOUVELLE VIE"
+	else:
+		status_label.text = "%s %s  •  %s XOF" % [character_data.get("first_name", ""), character_data.get("last_name", ""), str(character_data.get("balance", 0))]
+
+func _save_game() -> void:
+	if character_data.is_empty():
+		_set_status("Crée d'abord ton personnage.")
+		return
+	game_data["character"] = character_data
+	game_data["world"] = {"district": "Quartier central", "day": character_data.get("day", 1)}
+	if SaveManager.save_game(game_data):
+		_set_status("Sauvegarde effectuée.")
+	else:
+		_set_status("Erreur : sauvegarde impossible.")
+
+func _toggle_pause() -> void:
+	if character_data.is_empty():
+		return
+	is_paused = not is_paused
+	overlay.visible = is_paused
+	pause_panel.visible = is_paused
+	menu_panel.visible = false
+	creator_panel.visible = false
+	player.set_movement_enabled(not is_paused)
+
 func _set_move(direction: Vector2) -> void:
-	if player and player.has_method("set_touch_direction"):
+	if player:
 		player.set_touch_direction(direction)
 
-func _start_game() -> void:
-	intro_panel.visible = false
-	_set_game_active(true)
-	status_label.text = "Jour 1  •  Ouagadougou, Burkina Faso"
-
-func _set_game_active(active: bool) -> void:
-	if player:
-		player.set_physics_process(active)
-
-func _toggle_dossiers() -> void:
-	dossier_panel.visible = not dossier_panel.visible
+func _set_status(message: String) -> void:
+	if status_label:
+		status_label.text = message
