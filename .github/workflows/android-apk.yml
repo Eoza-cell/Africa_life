@@ -71,10 +71,21 @@ jobs:
       - name: Validate and import project
         run: godot --headless --editor --path . --quit
 
+      - name: Diagnose Android export configuration
+        run: |
+          echo "=== Editor settings ==="
+          cat ~/.config/godot/editor_settings-4.tres
+          echo "=== Android SDK packages ==="
+          for item in platform-tools platforms/android-34 build-tools/34.0.0 cmake/3.10.2.4988404 ndk/23.2.8568313; do
+            test -d "$ANDROID_HOME/$item" || { echo "Missing SDK package: $item"; exit 1; }
+          done
+          echo "=== Debug keystore ==="
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey
+
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/AFRICA-LIFE.apk
+          godot --headless --verbose --path . --export-debug "Android" build/AFRICA-LIFE.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
