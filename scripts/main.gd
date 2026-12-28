@@ -53,48 +53,15 @@ func _ready() -> void:
 	_show_main_menu()
 
 func _build_world() -> void:
-	# La carte procédurale complète d'Ouagadougou remplace l'ancien décor unique.
-	var city_builder = load("res://scripts/ouaga_world_builder.gd").new()
+	# Construction de la ville avant l'activation de la caméra du joueur.
+	var builder_script = load("res://scripts/ouaga_world_builder.gd")
+	if builder_script == null:
+		push_error("Impossible de charger le générateur d'Ouagadougou.")
+		return
+	var city_builder = builder_script.new()
 	city_builder.name = "OuagadougouWorld"
 	add_child(city_builder)
 	city_builder.build_city()
-	return
-	var world_env := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = Sky.new()
-	env.sky.sky_material = ProceduralSkyMaterial.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#e8d8b7")
-	env.ambient_light_energy = 0.72
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	world_env.environment = env
-	add_child(world_env)
-
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	add_child(sun)
-
-	_add_static_box(Vector3(0, -0.18, 0), Vector3(110, 0.3, 110), Color("#c9ad7d"))
-	_add_static_box(Vector3(0, -0.005, -8), Vector3(90, 0.08, 8), Color("#444746"))
-	_add_static_box(Vector3(0, 0.045, -8), Vector3(90, 0.025, 0.12), Color("#e5d9ad"), false)
-	_add_static_box(Vector3(0, 0.02, -13), Vector3(90, 0.12, 1.8), Color("#d8c39b"))
-	_add_static_box(Vector3(0, 0.02, -3), Vector3(90, 0.12, 1.8), Color("#d8c39b"))
-
-	for i in range(-4, 5):
-		var x := float(i) * 10.0
-		_add_building(Vector3(x - 3.0, 0, -23), Vector3(5.8, 4.0 + float((i + 4) % 3), 7.0), _building_color(i))
-		_add_building(Vector3(x + 2.0, 0, 13), Vector3(5.5, 3.4 + float((i + 2) % 3) * 0.5, 6.5), _building_color(i + 2))
-		_add_street_light(Vector3(x, 0, -2.0))
-		_add_tree(Vector3(x + 4.5, 0, -5.0))
-	_add_market_stall(Vector3(-5, 0, -5))
-	_add_market_stall(Vector3(5, 0, -5))
-	_add_sign(Vector3(0, 4.0, -17), "QUARTIER CENTRAL  •  OUAGADOUGOU")
-	_add_static_box(Vector3(0, 0.02, 2), Vector3(12, 0.12, 0.25), Color("#a68b62"))
-	_build_sahel_district_details()
-	_spawn_neighborhood_residents()
 
 func _build_sahel_district_details() -> void:
 	# Markings, sidewalks and a pedestrian crossing make the street legible.
@@ -248,10 +215,13 @@ func _build_player() -> void:
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 4.0, 7.8)
 	camera.rotation_degrees = Vector3(-20, 0, 0)
-	camera.current = true
+	camera.current = false
 	camera.fov = 68
 	player.add_child(camera)
 	add_child(player)
+	# La caméra est activée après l'entrée du joueur dans l'arbre de scène.
+	camera.make_current()
+	camera.look_at(player.global_position + Vector3(0, 0.0, -10.0), Vector3.UP)
 
 func _build_interface() -> void:
 	hud = CanvasLayer.new()
