@@ -486,7 +486,7 @@ func _build_pause_panel() -> void:
 	box.add_child(menu)
 
 func _build_interaction_panel() -> void:
-	interaction_panel = _center_panel(get_node("CanvasLayer/Control"), Vector2(370, 300))
+	interaction_panel = _center_panel(get_node("CanvasLayer/Control"), Vector2(430, 600))
 	interaction_panel.visible = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
@@ -819,7 +819,7 @@ func _refresh_dossier() -> void:
 	School.ensure_record(character_data)
 	var sections := [
 		["IDENTITÉ", "%s %s\nÂge : %s ans\nNationalité : %s\nVille : %s" % [character_data.get("first_name", "—"), character_data.get("last_name", ""), str(character_data.get("age", "—")), character_data.get("nationality", "—"), character_data.get("current_city", "—")]],
-		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—")]],
+		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s\nPréparation : %s/100\nCours suivis : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—"), str(character_data.get("school_record", {}).get("study_points", 0)), str(character_data.get("school_record", {}).get("attended_classes", 0))]],
 		["FINANCES", "Solde : %s %s\nSituation : %s" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF"), character_data.get("employment", "Sans emploi")]],
 		["QUOTIDIEN", _needs_summary()],
 		["PARCOURS", "Jour %s\n%s" % [str(character_data.get("day", 1)), _latest_history()]]
