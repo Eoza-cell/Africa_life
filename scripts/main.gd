@@ -602,13 +602,26 @@ func _open_school_menu() -> void:
 	enroll_button.disabled = bool(record["enrolled"])
 	enroll_button.pressed.connect(_school_action.bind("enroll"))
 	box.add_child(enroll_button)
-	var revise_button := _button("RÉVISER", true)
+	var timetable_button := _button("EMPLOI DU TEMPS & PROFESSEURS", false)
+	timetable_button.disabled = not bool(record["enrolled"])
+	timetable_button.pressed.connect(_show_timetable)
+	box.add_child(timetable_button)
+	var attend_button := _button("ASSISTER À UN COURS", true)
+	attend_button.disabled = not bool(record["enrolled"]) or bool(record["exam_attempted"])
+	attend_button.pressed.connect(_school_action.bind("attend"))
+	box.add_child(attend_button)
+	var revise_button := _button("RÉVISER", false)
 	revise_button.disabled = not bool(record["enrolled"]) or bool(record["exam_attempted"])
 	revise_button.pressed.connect(_school_action.bind("revise"))
 	box.add_child(revise_button)
-	var bac_button := _button("PASSER LE BAC", true)
+	var bac_button := _button("COMMENCER LES ÉPREUVES DU BAC", true)
 	bac_button.disabled = not bool(record["enrolled"]) or int(record["study_points"]) < 60 or bool(record["exam_attempted"])
-	bac_button.pressed.connect(_school_action.bind("bac"))
+	bac_button.pressed.connect(_start_bac_exam)
+	if bool(record["exam_active"]):
+		bac_button.text = "REPRENDRE L'ÉPREUVE DU BAC"
+		bac_button.disabled = false
+		bac_button.pressed.disconnect(_start_bac_exam)
+		bac_button.pressed.connect(_show_bac_question)
 	box.add_child(bac_button)
 	if str(character_data.get("bac_result","")) == "Admis":
 		for branch in ["Sciences et technologies","Économie et gestion","Lettres et sciences humaines","Arts et communication"]:
@@ -617,12 +630,68 @@ func _open_school_menu() -> void:
 			box.add_child(orientation_button)
 	box.move_child(box.get_child(box.get_child_count()-1),2)
 
+func _show_timetable() -> void:
+	interaction_title.text = "EMPLOI DU TEMPS"
+	interaction_description.text = School.timetable_text()
+	var box: VBoxContainer = interaction_panel.get_child(0)
+	for child in box.get_children():
+		if child is Button and child.text != "FERMER":
+			child.queue_free()
+	var back_button := _button("RETOUR AU DOSSIER SCOLAIRE", true)
+	back_button.pressed.connect(_open_school_menu)
+	box.add_child(back_button)
+	box.move_child(back_button,2)
+
+func _start_bac_exam() -> void:
+	var result: Dictionary = School.begin_exam(character_data)
+	_set_status(str(result.get("message","")))
+	if bool(result.get("ok",false)):
+		_save_game()
+		_show_bac_question()
+
+func _show_bac_question() -> void:
+	var question: Dictionary = School.current_question(character_data)
+	if question.is_empty():
+		_open_school_menu()
+		return
+	interaction_title.text = "ÉPREUVE DU BAC — %s/%s" % [str(character_data["school_record"]["exam_index"]+1),"12"]
+	interaction_description.text = "%s\n\n%s" % [str(question["subject"]),str(question["question"])]
+	var box: VBoxContainer = interaction_panel.get_child(0)
+	for child in box.get_children():
+		if child is Button and child.text != "FERMER":
+			child.queue_free()
+	var choices: Array = question["choices"]
+	for index in range(choices.size()):
+		var answer_button := _button(str(choices[index]), index == 0)
+		answer_button.pressed.connect(_answer_bac_question.bind(index))
+		box.add_child(answer_button)
+	box.move_child(box.get_child(box.get_child_count()-1),2)
+
+func _answer_bac_question(choice: int) -> void:
+	var result: Dictionary = School.answer_question(character_data,choice)
+	if not bool(result.get("ok",false)):
+		_set_status(str(result.get("message","Réponse impossible.")))
+		return
+	_set_status("Bonne réponse." if result["correct"] else "Réponse incorrecte.")
+	if bool(result["finished"]):
+		var final_result: Dictionary = School.finish_exam(character_data)
+		_set_status(str(final_result.get("message","Épreuve terminée.")))
+		_save_game()
+		_refresh_dossier()
+		_open_school_menu()
+	else:
+		_save_game()
+		_show_bac_question()
+
+
 func _school_action(action: String) -> void:
 	var result: Dictionary = {}
 	if action == "enroll":
 		result = School.enroll(character_data)
 	elif action == "revise":
 		result = School.revise(character_data)
+	elif action == "attend":
+		result = School.attend_class(character_data)
 	elif action == "bac":
 		result = School.take_bac(character_data)
 	elif action.begins_with("orientation:"):
