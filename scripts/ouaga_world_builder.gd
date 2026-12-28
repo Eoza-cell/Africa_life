@@ -11,6 +11,7 @@ const SIDEWALK_COLOR := Color("#cdb58d")
 var sectors: Array = []
 var sector_by_id: Dictionary = {}
 var rng := RandomNumberGenerator.new()
+var material_cache: Dictionary = {}
 
 func _ready() -> void:
 	rng.seed = 20261228
@@ -232,9 +233,13 @@ func _add_box(pos: Vector3, dimensions: Vector3, color: Color, collision_enabled
 	add_child(root)
 
 func _material(color: Color) -> StandardMaterial3D:
+	var key := color.to_html()
+	if material_cache.has(key):
+		return material_cache[key]
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.92
+	material_cache[key] = material
 	return material
 
 func _add_tree(pos: Vector3, scale_value: float) -> void:
