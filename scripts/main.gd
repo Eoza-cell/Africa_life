@@ -2,6 +2,7 @@ extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
 const LocationRegistry = preload("res://scripts/district_locations.gd")
+const School = preload("res://scripts/school_systems.gd")
 
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -36,6 +37,8 @@ func _process(_delta: float) -> void:
 func _ready() -> void:
 	game_data = SaveManager.load_game()
 	character_data = game_data.get("character", {})
+	if not character_data.is_empty():
+		School.ensure_record(character_data)
 	_build_world()
 	_build_player()
 	_build_interface()
@@ -576,9 +579,63 @@ func _build_actions_panel() -> void:
 		var action_button := _button(item[0], item[1] == "study")
 		action_button.pressed.connect(_run_life_action.bind(item[1]))
 		box.add_child(action_button)
+	var school_button := _button("DOSSIER SCOLAIRE / BAC", true)
+	school_button.pressed.connect(_open_school_menu)
+	box.add_child(school_button)
 	var close_button := _button("FERMER", false)
 	close_button.pressed.connect(_toggle_actions)
 	box.add_child(close_button)
+
+func _open_school_menu() -> void:
+	School.ensure_record(character_data)
+	interaction_panel.visible = true
+	interaction_title.text = "PARCOURS SCOLAIRE"
+	interaction_description.text = School.report(character_data)
+	actions_panel.visible = false
+	dossier_panel.visible = false
+	var box: VBoxContainer = interaction_panel.get_child(0)
+	for child in box.get_children():
+		if child is Button and child.text != "FERMER":
+			child.queue_free()
+	var record: Dictionary = character_data["school_record"]
+	var enroll_button := _button("S'INSCRIRE AU LYCÉE", true)
+	enroll_button.disabled = bool(record["enrolled"])
+	enroll_button.pressed.connect(_school_action.bind("enroll"))
+	box.add_child(enroll_button)
+	var revise_button := _button("RÉVISER", true)
+	revise_button.disabled = not bool(record["enrolled"]) or bool(record["exam_attempted"])
+	revise_button.pressed.connect(_school_action.bind("revise"))
+	box.add_child(revise_button)
+	var bac_button := _button("PASSER LE BAC", true)
+	bac_button.disabled = not bool(record["enrolled"]) or int(record["study_points"]) < 60 or bool(record["exam_attempted"])
+	bac_button.pressed.connect(_school_action.bind("bac"))
+	box.add_child(bac_button)
+	if str(character_data.get("bac_result","")) == "Admis":
+		for branch in ["Sciences et technologies","Économie et gestion","Lettres et sciences humaines","Arts et communication"]:
+			var orientation_button := _button("Choisir : " + branch, false)
+			orientation_button.pressed.connect(_school_action.bind("orientation:" + branch))
+			box.add_child(orientation_button)
+	box.move_child(box.get_child(box.get_child_count()-1),2)
+
+func _school_action(action: String) -> void:
+	var result: Dictionary = {}
+	if action == "enroll":
+		result = School.enroll(character_data)
+	elif action == "revise":
+		result = School.revise(character_data)
+	elif action == "bac":
+		result = School.take_bac(character_data)
+	elif action.begins_with("orientation:"):
+		result = School.choose_orientation(character_data,action.trim_prefix("orientation:"))
+	_set_status(str(result.get("message","Action scolaire terminée.")))
+	if bool(result.get("ok",false)):
+		var history: Array = character_data.get("life_history",[])
+		history.append(str(result.get("message","Événement scolaire")))
+		character_data["life_history"] = history
+		_save_game()
+		_refresh_hud()
+		_refresh_dossier()
+	_open_school_menu()
 
 func _toggle_actions() -> void:
 	if character_data.is_empty() or is_paused:
@@ -654,7 +711,8 @@ func _create_character() -> void:
 		"needs": {"energy": 85, "hunger": 80, "hydration": 80, "social": 45},
 		"study_progress": 0,
 		"work_experience": 0,
-		"employment": "Sans emploi"
+		"employment": "Sans emploi",
+		"school_record": {}
 	}
 	game_data = {"character": character_data, "world": {"district": "Quartier central", "day": 1}}
 	_save_game()
@@ -689,6 +747,7 @@ func _toggle_dossier() -> void:
 func _refresh_dossier() -> void:
 	for child in dossier_content.get_children():
 		child.queue_free()
+	School.ensure_record(character_data)
 	var sections := [
 		["IDENTITÉ", "%s %s\nÂge : %s ans\nNationalité : %s\nVille : %s" % [character_data.get("first_name", "—"), character_data.get("last_name", ""), str(character_data.get("age", "—")), character_data.get("nationality", "—"), character_data.get("current_city", "—")]],
 		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—")]],
