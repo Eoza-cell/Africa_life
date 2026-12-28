@@ -1,4 +1,4 @@
-name: Build AFRICA LIFE Android APK
+name: AFRICA LIFE — Unity Android
 
 on:
   push:
@@ -9,88 +9,26 @@ permissions:
   contents: read
 
 jobs:
-  android:
-    name: Export Android APK
-    runs-on: ubuntu-22.04
+  build-android:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - name: Build Unity Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+          projectPath: .
+          targetPlatform: Android
+          unityVersion: 2022.3.20f1
+          buildName: AFRICA-LIFE
+          buildsPath: build
+          androidAppBundle: false
+      - uses: actions/upload-artifact@v4
         with:
-          packages: platform-tools
-
-      - name: Install Android SDK packages required by Godot 4.3
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
-            "cmdline-tools;latest" \
-            "cmake;3.10.2.4988404" \
-            "ndk;23.2.8568313"
-
-      - name: Set up Godot 4.3 with export templates
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.3.0
-          use-dotnet: false
-          include-templates: true
-
-      - name: Configure Android SDK paths for Godot
-        run: |
-          mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.tres <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          EOF
-          test -x "$JAVA_HOME/bin/java"
-          test -x "$ANDROID_HOME/platform-tools/adb"
-
-      - name: Create temporary debug signing key
-        run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Validate and import project
-        run: godot --headless --editor --path . --quit
-
-      - name: Diagnose Android export configuration
-        run: |
-          echo "=== Editor settings ==="
-          cat ~/.config/godot/editor_settings-4.tres
-          echo "=== Android SDK packages ==="
-          for item in platform-tools platforms/android-34 build-tools/34.0.0 cmake/3.10.2.4988404 ndk/23.2.8568313; do
-            test -d "$ANDROID_HOME/$item" || { echo "Missing SDK package: $item"; exit 1; }
-          done
-          echo "=== Debug keystore ==="
-          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey
-
-      - name: Export debug APK
-        run: |
-          mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/AFRICA-LIFE.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AFRICA-LIFE-Android-APK
-          path: build/AFRICA-LIFE.apk
+          name: AFRICA-LIFE-Unity-Android
+          path: build
           if-no-files-found: error
           retention-days: 14
