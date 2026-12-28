@@ -9,7 +9,8 @@ AFRICA LIFE est un simulateur de vie situé dans l'Afrique contemporaine. Le dé
 La branche `main` contient maintenant une première fondation de jeu améliorée :
 
 - Projet Godot 4 configuré pour Android et le rendu mobile GL Compatibility.
-- Quartier 3D de prototype avec route, bâtiments, vitrines, arbres, étals et éclairage.
+- Quartier 3D de prototype inspiré d'un quartier urbain sahélien : route marquée, traversée piétonne, place ombragée, bancs, marché, café, centre de santé, lycée et arrêt de bus.
+- Premiers passants 3D animés qui suivent des itinéraires piétonniers légers pour donner de la vie au quartier.
 - Personnage 3D contrôlable au clavier et par commandes tactiles.
 - Menu principal avec reprise d'une partie ou création d'une nouvelle vie.
 - Création de personnage avec prénom, nom et âge.
@@ -20,7 +21,7 @@ La branche `main` contient maintenant une première fondation de jeu améliorée
 
 ## Limites connues
 
-Cette version est une fondation jouable, pas encore le simulateur complet. Les bâtiments et le personnage utilisent encore des formes 3D provisoires. Le quartier n'est pas une carte géographique fidèle. Le BAC interactif, les admissions universitaires, les PNJ autonomes, les métiers, les relations approfondies, les activités économiques et les déplacements entre villes/pays restent à construire. Les données affichées dans le dossier sont des premières valeurs de départ, pas encore des systèmes économiques ou scolaires complets.
+Cette version est une fondation jouable, pas encore le simulateur complet. Les bâtiments, le personnage et les passants utilisent encore des formes 3D provisoires. Les passants suivent des itinéraires visuels simples : ils ne disposent pas encore d'une intelligence autonome, d'une mémoire, d'un emploi simulé ni de relations persistantes. Le quartier n'est pas une carte géographique fidèle. Le BAC interactif, les admissions universitaires, les PNJ autonomes, les métiers, les relations approfondies, les activités économiques et les déplacements entre villes/pays restent à construire. Les données affichées dans le dossier sont des premières valeurs de départ, pas encore des systèmes économiques ou scolaires complets.
 
 ## Contrôles
 
@@ -51,7 +52,7 @@ Une exécution verte et un artefact téléchargeable sont nécessaires avant de 
 2. BAC interactif : épreuves, résultats, relevé et orientation.
 3. Dossiers réellement reliés aux événements et systèmes du jeu.
 4. Universités, inscriptions, cours, examens et vie étudiante.
-5. PNJ avec routines, objectifs, mémoire limitée et relations.
+5. PNJ avec routines, objectifs, mémoire limitée et relations (au-delà des passants visuels actuels).
 6. Travail, entreprises, logement, achats, revenus et dépenses.
 7. Quartiers détaillés de Ouagadougou, puis autres villes.
 8. Déplacements et extension progressive vers plusieurs pays africains.
