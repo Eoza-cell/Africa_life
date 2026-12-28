@@ -9,6 +9,14 @@ namespace AfricaLife
     public class Bootstrap : MonoBehaviour
     {
         public bool generatePrototypeWorld = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void EnsureBootstrap()
+        {
+            if (FindObjectOfType<Bootstrap>() != null) return;
+            var root = new GameObject("AFRICA LIFE Bootstrap");
+            root.AddComponent<Bootstrap>();
+        }
         void Start()
         {
             Application.targetFrameRate=30;
