@@ -139,6 +139,30 @@ func _build_sector(sector: Dictionary) -> void:
 	_add_stall(center + Vector3(-5.0, 0, -4.0))
 	_add_stall(center + Vector3(5.0, 0, -4.0))
 	_add_lights(center)
+	_add_sector_identity_props(sector, center)
+
+func _add_sector_identity_props(sector: Dictionary, center: Vector3) -> void:
+	var sector_id := String(sector.get("id", ""))
+	var anchors: Array = sector.get("anchors", [])
+	if not anchors.is_empty():
+		_add_sign(center + Vector3(0, 3.2, 25), String(anchors[0]).to_upper())
+	match sector_id:
+		"centre":
+			for i in range(4):
+				_add_stall(center + Vector3(-9.0 + float(i) * 6.0, 0, -8.0))
+			_add_box(center + Vector3(0, 2.5, 27), Vector3(10, 5, 5), Color("#d5c29c"), true)
+		"zogona":
+			_add_box(center + Vector3(-5, 0.55, 25), Vector3(3.2, 0.16, 0.55), Color("#76543a"), false)
+			_add_box(center + Vector3(5, 0.55, 25), Vector3(3.2, 0.16, 0.55), Color("#76543a"), false)
+			_add_sign(center + Vector3(0, 4.0, 27), "CAMPUS ET VIE ÉTUDIANTE")
+		"ouaga_2000":
+			_add_box(center + Vector3(-5, 5.0, 25), Vector3(8, 10, 7), Color("#d7d4c8"), true)
+			_add_box(center + Vector3(7, 4.0, 25), Vector3(7, 8, 7), Color("#b8c7c4"), true)
+			_add_sign(center + Vector3(0, 11.0, 30), "QUARTIER DES BUREAUX")
+		"kossodo":
+			for i in range(3):
+				_add_box(center + Vector3(-8.0 + float(i) * 8.0, 2.0, 25), Vector3(6, 4, 8), Color("#a98662"), true)
+			_add_sign(center + Vector3(0, 5.0, 31), "ATELIERS ET ACTIVITÉS")
 
 func _build_city_edges() -> void:
 	# Panneau d'accueil au centre et repères visuels sur les grands axes.
