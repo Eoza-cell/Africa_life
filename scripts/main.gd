@@ -583,6 +583,7 @@ func _build_actions_panel() -> void:
 	box.add_child(description)
 	for item in [
 		["Manger un repas", "meal"],
+		["Acheter de l’eau", "water"],
 		["Se reposer", "rest"],
 		["Étudier", "study"],
 		["Faire une mission ponctuelle", "work"],
@@ -793,6 +794,9 @@ func _create_character() -> void:
 		"study_progress": 0,
 		"work_experience": 0,
 		"employment": "Sans emploi",
+		"work_record_day": 1,
+		"daily_work_count": 0,
+		"daily_work_income": 0,
 		"school_record": {}
 	}
 	game_data = {"character": character_data, "world": {"district": "Quartier central", "day": 1}}
@@ -832,7 +836,7 @@ func _refresh_dossier() -> void:
 	var sections := [
 		["IDENTITÉ", "%s %s\nÂge : %s ans\nNationalité : %s\nVille : %s" % [character_data.get("first_name", "—"), character_data.get("last_name", ""), str(character_data.get("age", "—")), character_data.get("nationality", "—"), character_data.get("current_city", "—")]],
 		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s\nPréparation : %s/100\nCours suivis : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—"), str(character_data.get("school_record", {}).get("study_points", 0)), str(character_data.get("school_record", {}).get("attended_classes", 0))]],
-		["FINANCES", "Solde : %s %s\nSituation : %s" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF"), character_data.get("employment", "Sans emploi")]],
+		["FINANCES", "Solde : %s %s\nSituation : %s\nMissions aujourd’hui : %s/2\nRevenus du jour : %s XOF" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF"), character_data.get("employment", "Sans emploi"), str(character_data.get("daily_work_count", 0)), str(character_data.get("daily_work_income", 0))]],
 		["QUOTIDIEN", _needs_summary()],
 		["PARCOURS", "Jour %s\n%s" % [str(character_data.get("day", 1)), _latest_history()]]
 	]
