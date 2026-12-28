@@ -25,14 +25,18 @@ var age_input: SpinBox
 var character_data: Dictionary = {}
 var game_data: Dictionary = {}
 var is_paused := false
+var place_scan_timer := 0.0
 
 const INK := Color("#172321")
 const MUTED := Color("#64716b")
 const PAPER := Color("#f4f0e6")
 const GREEN := Color("#176b4b")
 
-func _process(_delta: float) -> void:
-	_update_nearby_place()
+func _process(delta: float) -> void:
+	place_scan_timer += delta
+	if place_scan_timer >= 0.2:
+		place_scan_timer = 0.0
+		_update_nearby_place()
 
 func _ready() -> void:
 	game_data = SaveManager.load_game()
