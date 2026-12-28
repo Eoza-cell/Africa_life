@@ -1,63 +1,37 @@
-# AFRICA LIFE
+# AFRICA LIFE — Unity Edition
 
-**Simulateur de vie 3D — prototype jouable en évolution**
+Simulateur de vie 3D en monde ouvert situé en Afrique contemporaine. Le développement commence par Ouagadougou, Burkina Faso.
 
-AFRICA LIFE est un simulateur de vie situé dans l'Afrique contemporaine. Le développement commence dans un quartier fictif inspiré de Ouagadougou, au Burkina Faso. Le joueur construit son parcours à travers ses choix, ses études, ses relations, son travail, ses finances et les conséquences de ses décisions.
+## Moteur officiel
+- Unity 2022.3 LTS (URP)
+- C# ; cible Android ARM64
+- Contrôles tactiles et clavier
+- Architecture mobile : chargement par secteurs, pooling des PNJ, LOD, collisions simples
+- Godot est abandonné pour le développement actif. Les anciens fichiers Godot sont historiques et ne sont plus utilisés.
 
-## État actuel
+## Priorité absolue : Ouagadougou
+Construire les 18 secteurs référencés avant toute extension géographique : Centre-ville, Dapoya, Samandin, Gounghin, Pissy, Cissin, Patte d’Oie, Ouaga 2000, Nagrin, Balkuy, Zogona, Wemtenga, Dassasgho, Wayalghin, Tampouy, Kossodo, Zone du Bois et Kilwin.
 
-La branche `main` contient maintenant une première fondation de jeu améliorée :
+La ville doit devenir jouable : réseau routier, ruelles, bâtiments visitables, logements, écoles, universités, marchés, administrations, centres de santé, transports, commerces, emplois, économie, activités quotidiennes et PNJ avec routines.
 
-- Projet Godot 4 configuré pour Android et le rendu mobile GL Compatibility.
-- Quartier 3D de prototype inspiré d'un quartier urbain sahélien : route marquée, traversée piétonne, place ombragée, bancs, marché, café, centre de santé, lycée et arrêt de bus.
-- Premiers passants 3D animés qui suivent des itinéraires piétonniers légers pour donner de la vie au quartier.
-- Personnage 3D contrôlable au clavier et par commandes tactiles.
-- Menu principal avec reprise d'une partie ou création d'une nouvelle vie.
-- Création de personnage avec prénom, nom et âge.
-- Sauvegarde locale JSON dans le stockage privé du jeu (`user://africa_life_save.json`).
-- Dossier personnel affichant identité, études, finances et parcours.
-- Interface de pause et sauvegarde manuelle.
-- Schéma de dossier extensible : identité, scolarité, université, profession, finances, judiciaire, santé, relations, logement, inventaire et historique.
+## Dossiers du joueur
+Identité et documents, scolarité/BAC, orientation et université, profession, finances, logement, santé, relations, inventaire et historique. Les événements du jeu doivent mettre ces dossiers à jour.
 
-## Limites connues
+## Architecture Unity
+- `Assets/Scenes/Bootstrap.unity` : scène d'entrée
+- `Assets/Scripts/Bootstrap.cs` : création et initialisation du monde
+- `Assets/Scripts/World/OuagaWorldBuilder.cs` : génération de la base urbaine
+- `Assets/Scripts/Player/ThirdPersonController.cs` : contrôleur joueur
+- `Assets/Scripts/Camera/ThirdPersonCamera.cs` : caméra de poursuite
+- `Assets/Scripts/World/DistrictRegistry.cs` : registre des 18 secteurs
+- `Assets/Scripts/Systems/SaveSystem.cs` : sauvegarde JSON locale
+- `Assets/Settings/URP` : rendu mobile
 
-Cette version est une fondation jouable, pas encore le simulateur complet. Les bâtiments, le personnage et les passants utilisent encore des formes 3D provisoires. Les passants suivent des itinéraires visuels simples : ils ne disposent pas encore d'une intelligence autonome, d'une mémoire, d'un emploi simulé ni de relations persistantes. Le quartier n'est pas une carte géographique fidèle. Le BAC interactif, les admissions universitaires, les PNJ autonomes, les métiers, les relations approfondies, les activités économiques et les déplacements entre villes/pays restent à construire. Les données affichées dans le dossier sont des premières valeurs de départ, pas encore des systèmes économiques ou scolaires complets.
+## Importer
+Ouvrir le dossier du dépôt dans Unity Hub avec Unity 2022.3 LTS ou une version LTS compatible. Ouvrir ensuite la scène Bootstrap.
 
-## Contrôles
+## Android
+Le workflow Android nécessite une licence Unity configurée dans les secrets GitHub du dépôt (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD) et les modules Android Build Support, SDK/NDK et OpenJDK. Aucun APK n'est considéré prêt tant qu'un build réel n'a pas réussi et que l'artefact n'a pas été vérifié.
 
-- Clavier : WASD ou flèches directionnelles.
-- Android : pavé directionnel tactile à l'écran.
-- Boutons à l'écran : dossier, sauvegarde et pause.
-
-## Lancer le projet
-
-1. Ouvrir le dépôt avec Godot 4.3 ou une version 4.x compatible.
-2. Importer le dossier contenant `project.godot`.
-3. Lancer la scène principale.
-
-## Compilation Android
-
-Le workflow GitHub Actions `.github/workflows/android-apk.yml` prépare une compilation Android à chaque push sur `main`, ou manuellement depuis l'onglet Actions.
-
-- Moteur : Godot 4.3.0
-- Cible : Android arm64
-- Type : APK de débogage signé avec une clé temporaire CI
-- Identifiant : `com.eoza.africalife`
-
-Une exécution verte et un artefact téléchargeable sont nécessaires avant de considérer une nouvelle version APK comme prête.
-
-## Feuille de route
-
-1. Consolider la création de personnage, les sauvegardes et les contrôles.
-2. BAC interactif : épreuves, résultats, relevé et orientation.
-3. Dossiers réellement reliés aux événements et systèmes du jeu.
-4. Universités, inscriptions, cours, examens et vie étudiante.
-5. PNJ avec routines, objectifs, mémoire limitée et relations (au-delà des passants visuels actuels).
-6. Travail, entreprises, logement, achats, revenus et dépenses.
-7. Quartiers détaillés de Ouagadougou, puis autres villes.
-8. Déplacements et extension progressive vers plusieurs pays africains.
-
-## Performance et attribution
-
-La cible initiale est un téléphone Android modeste avec environ 4 Go de RAM. Les zones seront conçues en petites cellules, avec des ressources optimisées et chargées à la demande. Si des données cartographiques OpenStreetMap sont intégrées ultérieurement, l'attribution `© les contributeurs OpenStreetMap` sera affichée conformément à leur licence.
-
+## État
+La migration Unity commence. Le code de base Unity est en cours de mise en place ; les anciennes scènes Godot ne sont pas compatibles et ne doivent pas être utilisées comme scènes du jeu.
