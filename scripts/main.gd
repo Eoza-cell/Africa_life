@@ -69,6 +69,7 @@ func _build_world() -> void:
 	_add_sign(Vector3(0, 4.0, -17), "QUARTIER CENTRAL  •  OUAGADOUGOU")
 	_add_static_box(Vector3(0, 0.02, 2), Vector3(12, 0.12, 0.25), Color("#a68b62"))
 	_build_sahel_district_details()
+	_spawn_neighborhood_residents()
 
 func _build_sahel_district_details() -> void:
 	# Markings, sidewalks and a pedestrian crossing make the street legible.
@@ -111,6 +112,22 @@ func _build_sahel_district_details() -> void:
 		_add_static_box(Vector3(stall_x, 0.7, -4.0), Vector3(1.25, 0.08, 0.72), Color("#e3a63e"), false)
 
 	_add_sign(Vector3(-17, 4.0, -17), "MARCHÉ • COMMERCES • SERVICES")
+
+func _spawn_neighborhood_residents() -> void:
+	var outfits := [Color("#176b4b"), Color("#d47b35"), Color("#315c85"), Color("#8d4c63"), Color("#b69a43"), Color("#4b6750")]
+	var routes := [
+		PackedVector3Array([Vector3(-24, 0.1, 0), Vector3(-19, 0.1, 0), Vector3(-16, 0.1, 5), Vector3(-22, 0.1, 6)]),
+		PackedVector3Array([Vector3(7, 0.1, -1), Vector3(12, 0.1, -1), Vector3(17, 0.1, 2), Vector3(12, 0.1, 4)]),
+		PackedVector3Array([Vector3(-8, 0.1, 4), Vector3(-3, 0.1, 4), Vector3(2, 0.1, 3), Vector3(-2, 0.1, 1)]),
+		PackedVector3Array([Vector3(22, 0.1, 5), Vector3(27, 0.1, 5), Vector3(27, 0.1, 9), Vector3(22, 0.1, 9)]),
+		PackedVector3Array([Vector3(-32, 0.1, 5), Vector3(-27, 0.1, 5), Vector3(-25, 0.1, 1), Vector3(-30, 0.1, 1)]),
+		PackedVector3Array([Vector3(2, 0.1, -1), Vector3(6, 0.1, -1), Vector3(8, 0.1, 3), Vector3(4, 0.1, 5)])
+	]
+	for index in range(routes.size()):
+		var resident := Node3D.new()
+		resident.set_script(load("res://scripts/npc_roamer.gd"))
+		add_child(resident)
+		resident.setup(routes[index], outfits[index], 0.7 + float(index) * 0.08)
 
 func _building_color(seed_value: int) -> Color:
 	var palette := [Color("#d9b58a"), Color("#c98f61"), Color("#e0c9a0"), Color("#b97e58"), Color("#d3a878")]
