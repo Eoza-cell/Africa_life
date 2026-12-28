@@ -55,11 +55,11 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
 	sun.light_energy = 1.15
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
 	add_child(sun)
 
 func _build_ground() -> void:
-	_add_box(Vector3(0, -0.35, 0), Vector3(650, 0.5, 650), Color("#c9ad7d"), false)
+	_add_box(Vector3(0, -0.35, 0), Vector3(650, 0.5, 650), Color("#c9ad7d"), true)
 	# Grandes zones de terre et végétation discrète pour éviter une carte vide.
 	for i in range(42):
 		var x := rng.randf_range(-205.0, 205.0)
