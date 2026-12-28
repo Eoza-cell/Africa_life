@@ -184,7 +184,7 @@ func _build_interface() -> void:
 	top.add_theme_stylebox_override("panel", _panel_style(Color("#172321"), 0.92, 18))
 	root.add_child(top)
 	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 12)
+	top_row.add_theme_constant_override("separation", 5)
 	top.add_child(top_row)
 	var brand := Label.new()
 	brand.text = "AFRICA LIFE"
@@ -196,12 +196,15 @@ func _build_interface() -> void:
 	status_label.add_theme_color_override("font_color", Color("#e4d6b7"))
 	top_row.add_child(status_label)
 	var dossier_button := _button("DOSSIER", false)
+	dossier_button.custom_minimum_size = Vector2(74, 42)
 	dossier_button.pressed.connect(_toggle_dossier)
 	top_row.add_child(dossier_button)
 	var save_button := _button("SAUVER", true)
+	save_button.custom_minimum_size = Vector2(74, 42)
 	save_button.pressed.connect(_save_game)
 	top_row.add_child(save_button)
 	var pause_button := _button("Ⅱ", false)
+	pause_button.custom_minimum_size = Vector2(48, 42)
 	pause_button.pressed.connect(_toggle_pause)
 	top_row.add_child(pause_button)
 
@@ -299,10 +302,13 @@ func _button(caption: String, primary: bool) -> Button:
 func _center_panel(parent: Control, dimensions: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -dimensions.x / 2.0
-	panel.offset_top = -dimensions.y / 2.0
-	panel.offset_right = dimensions.x / 2.0
-	panel.offset_bottom = dimensions.y / 2.0
+	var viewport_size := get_viewport().get_visible_rect().size
+	var panel_width := minf(dimensions.x, viewport_size.x - 28.0)
+	var panel_height := minf(dimensions.y, viewport_size.y - 36.0)
+	panel.offset_left = -panel_width / 2.0
+	panel.offset_top = -panel_height / 2.0
+	panel.offset_right = panel_width / 2.0
+	panel.offset_bottom = panel_height / 2.0
 	panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 1.0, 22))
 	parent.add_child(panel)
 	return panel
