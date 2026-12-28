@@ -4,8 +4,11 @@ extends RefCounted
 const CITY_DATA_PATH := "res://data/ouagadougou.json"
 const CELL_SIZE := 48.0
 const INTERACTION_RADIUS := 15.0
+static var _cached_places: Array = []
 
 static func _sector_places() -> Array:
+	if not _cached_places.is_empty():
+		return _cached_places
 	if not FileAccess.file_exists(CITY_DATA_PATH):
 		return []
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(CITY_DATA_PATH))
@@ -24,7 +27,8 @@ static func _sector_places() -> Array:
 			"description": "Bienvenue dans " + str(sector.get("name", "ce quartier")) + ".\nAmbiance : " + identity + ".\nLes services et lieux propres à ce secteur seront progressivement rendus interactifs.",
 			"activities": ["Découvrir le quartier", "Consulter les services"]
 		})
-	return places
+	_cached_places = places
+	return _cached_places
 
 static func nearest_place(world_position: Vector3) -> Dictionary:
 	var best: Dictionary = {}
