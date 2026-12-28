@@ -68,6 +68,49 @@ func _build_world() -> void:
 	_add_market_stall(Vector3(5, 0, -5))
 	_add_sign(Vector3(0, 4.0, -17), "QUARTIER CENTRAL  •  OUAGADOUGOU")
 	_add_static_box(Vector3(0, 0.02, 2), Vector3(12, 0.12, 0.25), Color("#a68b62"))
+	_build_sahel_district_details()
+
+func _build_sahel_district_details() -> void:
+	# Markings, sidewalks and a pedestrian crossing make the street legible.
+	for index in range(12):
+		_add_static_box(Vector3(-42.0 + index * 7.5, 0.075, -8.0), Vector3(3.2, 0.025, 0.12), Color("#eee5c9"), false)
+	for index in range(7):
+		_add_static_box(Vector3(-3.0 + index, 0.085, -12.15), Vector3(0.62, 0.025, 1.15), Color("#f4ead2"), false)
+
+	# A shaded public square with benches and planting.
+	_add_static_box(Vector3(-17, 0.04, 1), Vector3(13, 0.12, 12), Color("#b7a17b"), false)
+	for x in [-21.0, -17.0, -13.0]:
+		_add_tree(Vector3(x, 0.05, 3.0))
+		_add_static_box(Vector3(x, 0.42, -1.0), Vector3(2.0, 0.18, 0.48), Color("#754d32"), false)
+		_add_static_box(Vector3(x, 0.7, -1.22), Vector3(2.0, 0.55, 0.12), Color("#754d32"), false)
+
+	# Distinct local destinations: cafe, health centre, school and transit stop.
+	_add_building(Vector3(18, 0, -22), Vector3(8.0, 4.0, 7.0), Color("#d5b48a"))
+	_add_static_box(Vector3(18, 1.5, -25.65), Vector3(7.0, 1.1, 0.12), Color("#176b4b"), false)
+	_add_sign(Vector3(18, 3.2, -25.75), "CAFÉ • ESPACE DE VIE")
+
+	_add_building(Vector3(29, 0, 13), Vector3(9.0, 3.8, 8.0), Color("#e1d2ad"))
+	_add_static_box(Vector3(29, 1.55, 8.85), Vector3(7.4, 1.0, 0.12), Color("#d8eee0"), false)
+	_add_sign(Vector3(29, 3.0, 8.7), "CENTRE DE SANTÉ")
+
+	_add_building(Vector3(-29, 0, 13), Vector3(10.0, 4.4, 8.0), Color("#c99a70"))
+	_add_static_box(Vector3(-29, 1.6, 8.85), Vector3(8.0, 1.0, 0.12), Color("#176b4b"), false)
+	_add_sign(Vector3(-29, 3.2, 8.65), "LYCÉE DU QUARTIER")
+
+	_add_static_box(Vector3(13, 0.12, -3.2), Vector3(8.0, 0.22, 3.2), Color("#c7b18b"), false)
+	_add_static_box(Vector3(13, 2.1, -3.2), Vector3(8.0, 0.16, 3.2), Color("#c66b3d"), false)
+	for x in [9.5, 16.5]:
+		_add_static_box(Vector3(x, 1.1, -3.2), Vector3(0.12, 2.0, 0.12), Color("#5a5146"), false)
+	_add_sign(Vector3(13, 3.0, -3.2), "ARRÊT DE BUS")
+
+	# Market frontage with colorful awnings and produce crates.
+	for index in range(4):
+		var stall_x := -10.0 + index * 4.0
+		_add_market_stall(Vector3(stall_x, 0, -5.0))
+		_add_static_box(Vector3(stall_x, 0.42, -4.0), Vector3(1.2, 0.55, 0.7), Color("#b66b35"), false)
+		_add_static_box(Vector3(stall_x, 0.7, -4.0), Vector3(1.25, 0.08, 0.72), Color("#e3a63e"), false)
+
+	_add_sign(Vector3(-17, 4.0, -17), "MARCHÉ • COMMERCES • SERVICES")
 
 func _building_color(seed_value: int) -> Color:
 	var palette := [Color("#d9b58a"), Color("#c98f61"), Color("#e0c9a0"), Color("#b97e58"), Color("#d3a878")]
