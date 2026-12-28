@@ -1,53 +1,62 @@
 # AFRICA LIFE
 
-**Simulateur de vie 3D — première version de développement**
+**Simulateur de vie 3D — prototype jouable en évolution**
 
-AFRICA LIFE est un projet de simulateur de vie situé en Afrique contemporaine. Le développement commence par une petite zone jouable à Ouagadougou, au Burkina Faso, avant l'ajout progressif des études, des métiers, des relations, des déplacements et d'autres pays.
+AFRICA LIFE est un simulateur de vie situé dans l'Afrique contemporaine. Le développement commence dans un quartier fictif inspiré de Ouagadougou, au Burkina Faso. Le joueur construit son parcours à travers ses choix, ses études, ses relations, son travail, ses finances et les conséquences de ses décisions.
 
-## État du projet
+## État actuel
 
-Cette première base contient :
-- un projet **Godot 4** configuré pour Android ;
-- une petite scène 3D construite avec des formes simples pour faciliter les performances ;
-- un personnage contrôlable au clavier et avec des boutons tactiles ;
-- un premier panneau de dossiers personnels (identité, études, finances et parcours) ;
-- une structure prévue pour intégrer ensuite la séquence du BAC.
+La branche `main` contient maintenant une première fondation de jeu améliorée :
 
-Les éléments visuels sont provisoires : ils servent à rendre le prototype jouable avant la création de modèles 3D optimisés.
+- Projet Godot 4 configuré pour Android et le rendu mobile GL Compatibility.
+- Quartier 3D de prototype avec route, bâtiments, vitrines, arbres, étals et éclairage.
+- Personnage 3D contrôlable au clavier et par commandes tactiles.
+- Menu principal avec reprise d'une partie ou création d'une nouvelle vie.
+- Création de personnage avec prénom, nom et âge.
+- Sauvegarde locale JSON dans le stockage privé du jeu (`user://africa_life_save.json`).
+- Dossier personnel affichant identité, études, finances et parcours.
+- Interface de pause et sauvegarde manuelle.
+- Schéma de dossier extensible : identité, scolarité, université, profession, finances, judiciaire, santé, relations, logement, inventaire et historique.
 
-## Ouvrir le projet
+## Limites connues
 
-1. Installer Godot 4 sur un ordinateur compatible.
-2. Cloner ou télécharger ce dépôt.
-3. Dans Godot, importer le dossier contenant `project.godot`.
-4. Lancer le projet avec **F6** ou **F5**.
+Cette version est une fondation jouable, pas encore le simulateur complet. Les bâtiments et le personnage utilisent encore des formes 3D provisoires. Le quartier n'est pas une carte géographique fidèle. Le BAC interactif, les admissions universitaires, les PNJ autonomes, les métiers, les relations approfondies, les activités économiques et les déplacements entre villes/pays restent à construire. Les données affichées dans le dossier sont des premières valeurs de départ, pas encore des systèmes économiques ou scolaires complets.
 
-## Commandes
+## Contrôles
 
 - Clavier : WASD ou flèches directionnelles.
-- Android : boutons tactiles affichés à l'écran.
-- Le bouton **DOSSIERS** ouvre le dossier du personnage.
+- Android : pavé directionnel tactile à l'écran.
+- Boutons à l'écran : dossier, sauvegarde et pause.
 
-## Feuille de route
+## Lancer le projet
 
-1. Prototype 3D jouable à Ouagadougou.
-2. Création du personnage et contexte familial.
-3. Scène du BAC avec épreuve interactive et relevé de notes.
-4. Orientation universitaire et inscription.
-5. Dossiers évolutifs et sauvegarde.
-6. PNJ autonomes, vie sociale, travail, logement et économie.
-7. Extension progressive à d'autres régions et pays.
-
-> Le monde complet de 15 pays est un objectif à long terme. Il sera construit par zones séparées et optimisées pour les téléphones Android modestes.
-
+1. Ouvrir le dépôt avec Godot 4.3 ou une version 4.x compatible.
+2. Importer le dossier contenant `project.godot`.
+3. Lancer la scène principale.
 
 ## Compilation Android
 
-Le workflow GitHub Actions `.github/workflows/android-apk.yml` prépare une compilation APK à chaque push sur `main`. L'APK sera publié comme artefact de la tâche GitHub Actions après une compilation réussie.
+Le workflow GitHub Actions `.github/workflows/android-apk.yml` prépare une compilation Android à chaque push sur `main`, ou manuellement depuis l'onglet Actions.
 
-- Version moteur : Godot 4.3.0
-- Cible initiale : Android arm64
-- Type : APK de débogage, signé avec une clé temporaire CI
-- Nom du paquet : `com.eoza.africalife`
+- Moteur : Godot 4.3.0
+- Cible : Android arm64
+- Type : APK de débogage signé avec une clé temporaire CI
+- Identifiant : `com.eoza.africalife`
 
-Cette première compilation sert à vérifier la chaîne technique. Elle ne signifie pas encore que toutes les fonctionnalités du jeu sont terminées.
+Une exécution verte et un artefact téléchargeable sont nécessaires avant de considérer une nouvelle version APK comme prête.
+
+## Feuille de route
+
+1. Consolider la création de personnage, les sauvegardes et les contrôles.
+2. BAC interactif : épreuves, résultats, relevé et orientation.
+3. Dossiers réellement reliés aux événements et systèmes du jeu.
+4. Universités, inscriptions, cours, examens et vie étudiante.
+5. PNJ avec routines, objectifs, mémoire limitée et relations.
+6. Travail, entreprises, logement, achats, revenus et dépenses.
+7. Quartiers détaillés de Ouagadougou, puis autres villes.
+8. Déplacements et extension progressive vers plusieurs pays africains.
+
+## Performance et attribution
+
+La cible initiale est un téléphone Android modeste avec environ 4 Go de RAM. Les zones seront conçues en petites cellules, avec des ressources optimisées et chargées à la demande. Si des données cartographiques OpenStreetMap sont intégrées ultérieurement, l'attribution `© les contributeurs OpenStreetMap` sera affichée conformément à leur licence.
+
