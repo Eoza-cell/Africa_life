@@ -9,6 +9,7 @@ var menu_panel: PanelContainer
 var creator_panel: PanelContainer
 var dossier_panel: PanelContainer
 var pause_panel: PanelContainer
+var actions_panel: PanelContainer
 var status_label: Label
 var dossier_content: VBoxContainer
 var first_name_input: LineEdit
@@ -203,6 +204,10 @@ func _build_interface() -> void:
 	save_button.custom_minimum_size = Vector2(74, 42)
 	save_button.pressed.connect(_save_game)
 	top_row.add_child(save_button)
+	var actions_button := _button("ACTIONS", false)
+	actions_button.custom_minimum_size = Vector2(78, 42)
+	actions_button.pressed.connect(_toggle_actions)
+	top_row.add_child(actions_button)
 	var pause_button := _button("Ⅱ", false)
 	pause_button.custom_minimum_size = Vector2(48, 42)
 	pause_button.pressed.connect(_toggle_pause)
@@ -274,6 +279,7 @@ func _build_interface() -> void:
 	_build_menu()
 	_build_creator()
 	_build_pause_panel()
+	_build_actions_panel()
 
 func _panel_style(color: Color, alpha: float, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -402,6 +408,60 @@ func _build_pause_panel() -> void:
 	menu.pressed.connect(_show_main_menu)
 	box.add_child(menu)
 
+func _build_actions_panel() -> void:
+	actions_panel = _center_panel(get_node("CanvasLayer/Control"), Vector2(390, 390))
+	actions_panel.visible = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 9)
+	actions_panel.add_child(box)
+	var title := _field_label("ORGANISER MA JOURNÉE")
+	title.add_theme_font_size_override("font_size", 23)
+	box.add_child(title)
+	var description := _field_label("Tes choix font avancer le temps et influencent tes besoins.")
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(description)
+	for item in [
+		["Manger un repas", "meal"],
+		["Se reposer", "rest"],
+		["Étudier", "study"],
+		["Faire une mission ponctuelle", "work"],
+		["Sortir et rencontrer du monde", "social"]
+	]:
+		var action_button := _button(item[0], item[1] == "study")
+		action_button.pressed.connect(_run_life_action.bind(item[1]))
+		box.add_child(action_button)
+	var close_button := _button("FERMER", false)
+	close_button.pressed.connect(_toggle_actions)
+	box.add_child(close_button)
+
+func _toggle_actions() -> void:
+	if character_data.is_empty() or is_paused:
+		return
+	actions_panel.visible = not actions_panel.visible
+	dossier_panel.visible = false
+	if actions_panel.visible:
+		_refresh_hud()
+
+func _run_life_action(action_id: String) -> void:
+	var result: Dictionary = LifeSystems.perform_action(character_data, action_id)
+	_set_status(str(result.get("message", "Action terminée.")))
+	if bool(result.get("ok", false)):
+		var history: Array = character_data.get("life_history", [])
+		history.append("Jour %s — %s" % [str(character_data.get("day", 1)), str(result.get("history", result.get("message", "")))])
+		while history.size() > 30:
+			history.pop_front()
+		character_data["life_history"] = history
+		_save_game()
+		_refresh_hud()
+		_refresh_dossier()
+
+func _needs_summary() -> String:
+	var needs: Dictionary = character_data.get("needs", {})
+	return "Énergie : %s/100\nFaim : %s/100\nHydratation : %s/100\nSocial : %s/100" % [
+		str(needs.get("energy", 85)), str(needs.get("hunger", 80)),
+		str(needs.get("hydration", 80)), str(needs.get("social", 45))
+	]
+
 func _field_label(value: String) -> Label:
 	var label := Label.new()
 	label.text = value
@@ -441,10 +501,19 @@ func _create_character() -> void:
 		"bac_result": "En attente",
 		"university": "Non inscrit",
 		"balance": 15000,
+		"needs": {"energy": 85, "hunger": 80, "hydration": 80, "social": 45},
+		"study_progress": 0,
+		"work_experience": 0,
+		"employment": "Sans emploi",
+		"hour": 7.0,
 		"currency": "XOF",
 		"day": 1,
 		"hour": 7.0,
-		"life_history": ["Début d'une nouvelle étape de vie à Ouagadougou."]
+		"life_history": ["Début d'une nouvelle étape de vie à Ouagadougou."],
+		"needs": {"energy": 85, "hunger": 80, "hydration": 80, "social": 45},
+		"study_progress": 0,
+		"work_experience": 0,
+		"employment": "Sans emploi"
 	}
 	game_data = {"character": character_data, "world": {"district": "Quartier central", "day": 1}}
 	_save_game()
@@ -463,6 +532,7 @@ func _enter_world() -> void:
 	menu_panel.visible = false
 	creator_panel.visible = false
 	pause_panel.visible = false
+	actions_panel.visible = false
 	is_paused = false
 	player.set_movement_enabled(true)
 	_refresh_hud()
@@ -480,7 +550,8 @@ func _refresh_dossier() -> void:
 	var sections := [
 		["IDENTITÉ", "%s %s\nÂge : %s ans\nNationalité : %s\nVille : %s" % [character_data.get("first_name", "—"), character_data.get("last_name", ""), str(character_data.get("age", "—")), character_data.get("nationality", "—"), character_data.get("current_city", "—")]],
 		["ÉTUDES", "Niveau : %s\nBAC : %s\nUniversité : %s" % [character_data.get("education_level", "—"), character_data.get("bac_result", "—"), character_data.get("university", "—")]],
-		["FINANCES", "Solde : %s %s" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF")]],
+		["FINANCES", "Solde : %s %s\nSituation : %s" % [str(character_data.get("balance", 0)), character_data.get("currency", "XOF"), character_data.get("employment", "Sans emploi")]],
+		["QUOTIDIEN", _needs_summary()],
 		["PARCOURS", "Jour %s\n%s" % [str(character_data.get("day", 1)), _latest_history()]]
 	]
 	for section in sections:
@@ -507,7 +578,7 @@ func _refresh_hud() -> void:
 	if character_data.is_empty():
 		status_label.text = "OUAGADOUGOU  •  NOUVELLE VIE"
 	else:
-		status_label.text = "%s %s  •  %s XOF" % [character_data.get("first_name", ""), character_data.get("last_name", ""), str(character_data.get("balance", 0))]
+		status_label.text = "%s %s  •  %s XOF  •  J%s %s" % [character_data.get("first_name", ""), character_data.get("last_name", ""), str(character_data.get("balance", 0)), str(character_data.get("day", 1)), LifeSystems.format_hour(float(character_data.get("hour", 7.0)))]
 
 func _save_game() -> void:
 	if character_data.is_empty():
