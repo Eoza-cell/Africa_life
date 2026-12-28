@@ -1,0 +1,390 @@
+{
+  "city": "Ouagadougou",
+  "country": "Burkina Faso",
+  "code": "OUA",
+  "version": 1,
+  "coordinate_note": "Les coordonnées sont des positions abstraites dans la carte du jeu, pas des coordonnées GPS.",
+  "design_rules": [
+    "Ouagadougou est la seule zone développée dans cette phase.",
+    "Chaque secteur doit être relié à au moins un autre par une route jouable.",
+    "Les lieux importants doivent devenir des destinations interactives, pas de simples décors.",
+    "Les identités des secteurs doivent guider architecture, commerces, circulation et routines des habitants.",
+    "Découper la ville en cellules chargeables pour préserver les performances Android."
+  ],
+  "sectors": [
+    {
+      "id": "centre",
+      "name": "Centre-ville",
+      "zone": "Centre",
+      "map_position": [
+        0,
+        0
+      ],
+      "identity": "administrations, commerces, services et circulation dense",
+      "anchors": [
+        "Place des Nations-Unies",
+        "Grand marché",
+        "services administratifs"
+      ],
+      "connections": [
+        "dapoya",
+        "samandin",
+        "gounghin",
+        "zone_bois"
+      ]
+    },
+    {
+      "id": "dapoya",
+      "name": "Dapoya",
+      "zone": "Centre",
+      "map_position": [
+        -1,
+        1
+      ],
+      "identity": "habitat urbain, petits commerces et services de proximité",
+      "anchors": [
+        "rues commerçantes",
+        "habitations",
+        "services de quartier"
+      ],
+      "connections": [
+        "centre",
+        "samandin",
+        "gounghin"
+      ]
+    },
+    {
+      "id": "samandin",
+      "name": "Samandin",
+      "zone": "Centre",
+      "map_position": [
+        1,
+        1
+      ],
+      "identity": "habitat, commerces et vie de quartier",
+      "anchors": [
+        "habitations",
+        "boutiques",
+        "espaces de rencontre"
+      ],
+      "connections": [
+        "centre",
+        "dapoya",
+        "zogona"
+      ]
+    },
+    {
+      "id": "gounghin",
+      "name": "Gounghin",
+      "zone": "Ouest",
+      "map_position": [
+        -2,
+        0
+      ],
+      "identity": "marchés, commerces, habitat et axes de circulation",
+      "anchors": [
+        "marché de quartier",
+        "commerces",
+        "arrêts de transport"
+      ],
+      "connections": [
+        "centre",
+        "dapoya",
+        "pissy",
+        "cissin"
+      ]
+    },
+    {
+      "id": "pissy",
+      "name": "Pissy",
+      "zone": "Ouest",
+      "map_position": [
+        -3,
+        1
+      ],
+      "identity": "habitat, marchés et activités de proximité",
+      "anchors": [
+        "marché",
+        "habitations",
+        "services"
+      ],
+      "connections": [
+        "gounghin",
+        "cissin"
+      ]
+    },
+    {
+      "id": "cissin",
+      "name": "Cissin",
+      "zone": "Sud-ouest",
+      "map_position": [
+        -3,
+        2
+      ],
+      "identity": "habitat résidentiel et commerces de quartier",
+      "anchors": [
+        "habitations",
+        "écoles",
+        "commerces"
+      ],
+      "connections": [
+        "gounghin",
+        "pissy",
+        "patte_oie"
+      ]
+    },
+    {
+      "id": "patte_oie",
+      "name": "Patte d’Oie",
+      "zone": "Sud",
+      "map_position": [
+        -1,
+        3
+      ],
+      "identity": "habitat, commerces, restauration et grands axes",
+      "anchors": [
+        "carrefours",
+        "restaurants",
+        "commerces"
+      ],
+      "connections": [
+        "cissin",
+        "centre",
+        "ouaga_2000",
+        "nagrin"
+      ]
+    },
+    {
+      "id": "ouaga_2000",
+      "name": "Ouaga 2000",
+      "zone": "Sud",
+      "map_position": [
+        1,
+        4
+      ],
+      "identity": "quartier moderne, bureaux, résidences et services",
+      "anchors": [
+        "bureaux",
+        "résidences",
+        "hôtels et services"
+      ],
+      "connections": [
+        "patte_oie",
+        "nagrin",
+        "zone_bois"
+      ]
+    },
+    {
+      "id": "nagrin",
+      "name": "Nagrin",
+      "zone": "Sud",
+      "map_position": [
+        0,
+        5
+      ],
+      "identity": "extension résidentielle et commerces locaux",
+      "anchors": [
+        "habitations",
+        "marchés locaux",
+        "équipements de proximité"
+      ],
+      "connections": [
+        "patte_oie",
+        "ouaga_2000",
+        "balkuy"
+      ]
+    },
+    {
+      "id": "balkuy",
+      "name": "Balkuy",
+      "zone": "Sud-est",
+      "map_position": [
+        2,
+        5
+      ],
+      "identity": "habitat en extension et activités locales",
+      "anchors": [
+        "habitations",
+        "ateliers",
+        "commerces"
+      ],
+      "connections": [
+        "nagrin",
+        "wayalghin"
+      ]
+    },
+    {
+      "id": "zogona",
+      "name": "Zogona",
+      "zone": "Est",
+      "map_position": [
+        3,
+        1
+      ],
+      "identity": "vie étudiante, enseignement, restauration et logement",
+      "anchors": [
+        "université",
+        "résidences étudiantes",
+        "restaurants"
+      ],
+      "connections": [
+        "samandin",
+        "wemtenga",
+        "dassasgho",
+        "zone_bois"
+      ]
+    },
+    {
+      "id": "wemtenga",
+      "name": "Wemtenga",
+      "zone": "Est",
+      "map_position": [
+        4,
+        2
+      ],
+      "identity": "habitat, commerces et services",
+      "anchors": [
+        "habitations",
+        "boutiques",
+        "services"
+      ],
+      "connections": [
+        "zogona",
+        "dassasgho",
+        "wayalghin"
+      ]
+    },
+    {
+      "id": "dassasgho",
+      "name": "Dassasgho",
+      "zone": "Est",
+      "map_position": [
+        5,
+        1
+      ],
+      "identity": "habitat, marchés et activités de quartier",
+      "anchors": [
+        "marché",
+        "habitations",
+        "équipements collectifs"
+      ],
+      "connections": [
+        "zogona",
+        "wemtenga",
+        "wayalghin"
+      ]
+    },
+    {
+      "id": "wayalghin",
+      "name": "Wayalghin",
+      "zone": "Est",
+      "map_position": [
+        5,
+        3
+      ],
+      "identity": "habitat et commerces de proximité",
+      "anchors": [
+        "habitations",
+        "commerces",
+        "espaces publics"
+      ],
+      "connections": [
+        "wemtenga",
+        "dassasgho",
+        "balkuy"
+      ]
+    },
+    {
+      "id": "tampouy",
+      "name": "Tampouy",
+      "zone": "Nord",
+      "map_position": [
+        0,
+        -3
+      ],
+      "identity": "grand secteur résidentiel, marchés et transports",
+      "anchors": [
+        "marchés",
+        "habitations",
+        "arrêts de transport"
+      ],
+      "connections": [
+        "kossodo",
+        "centre",
+        "zone_bois"
+      ]
+    },
+    {
+      "id": "kossodo",
+      "name": "Kossodo",
+      "zone": "Nord-est",
+      "map_position": [
+        3,
+        -4
+      ],
+      "identity": "zone d’activités, ateliers, entrepôts et emplois",
+      "anchors": [
+        "zone d’activités",
+        "ateliers",
+        "entrepôts"
+      ],
+      "connections": [
+        "tampouy",
+        "zone_bois"
+      ]
+    },
+    {
+      "id": "zone_bois",
+      "name": "Zone du Bois",
+      "zone": "Centre-est",
+      "map_position": [
+        2,
+        0
+      ],
+      "identity": "résidences, commerces, loisirs et services",
+      "anchors": [
+        "résidences",
+        "restaurants",
+        "espaces de loisirs"
+      ],
+      "connections": [
+        "centre",
+        "zogona",
+        "ouaga_2000",
+        "tampouy",
+        "kossodo"
+      ]
+    },
+    {
+      "id": "kilwin",
+      "name": "Kilwin",
+      "zone": "Nord-ouest",
+      "map_position": [
+        -2,
+        -3
+      ],
+      "identity": "habitat, marchés et activités quotidiennes",
+      "anchors": [
+        "habitations",
+        "marché",
+        "commerces"
+      ],
+      "connections": [
+        "tampouy",
+        "gounghin"
+      ]
+    }
+  ],
+  "city_systems": [
+    "réseau routier et carrefours",
+    "taxis, bus, motos et voitures",
+    "marchés et commerces avec prix",
+    "écoles, lycées et universités",
+    "centres de santé et pharmacies",
+    "administrations et documents",
+    "logements et loyers",
+    "emplois, entreprises et ateliers",
+    "restaurants, loisirs et lieux de rencontre",
+    "PNJ avec horaires, métiers, familles et relations"
+  ]
+}
