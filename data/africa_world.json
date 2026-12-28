@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "scope": "prototype_data_not_official_transport_or_immigration_information",
+  "countries": [
+    {"code":"BF","name":"Burkina Faso","currency":"XOF","cities":["Ouagadougou","Bobo-Dioulasso","Koudougou"]},
+    {"code":"CI","name":"Côte d’Ivoire","currency":"XOF","cities":["Abidjan","Bouaké","Yamoussoukro"]},
+    {"code":"GH","name":"Ghana","currency":"GHS","cities":["Accra","Kumasi","Tamale"]},
+    {"code":"SN","name":"Sénégal","currency":"XOF","cities":["Dakar","Thiès","Saint-Louis"]},
+    {"code":"ML","name":"Mali","currency":"XOF","cities":["Bamako","Ségou","Sikasso"]},
+    {"code":"BJ","name":"Bénin","currency":"XOF","cities":["Cotonou","Porto-Novo","Parakou"]},
+    {"code":"TG","name":"Togo","currency":"XOF","cities":["Lomé","Kara","Sokodé"]},
+    {"code":"NG","name":"Nigeria","currency":"NGN","cities":["Lagos","Abuja","Kano"]},
+    {"code":"CM","name":"Cameroun","currency":"XAF","cities":["Douala","Yaoundé","Garoua"]},
+    {"code":"GA","name":"Gabon","currency":"XAF","cities":["Libreville","Port-Gentil","Franceville"]},
+    {"code":"KE","name":"Kenya","currency":"KES","cities":["Nairobi","Mombasa","Kisumu"]},
+    {"code":"RW","name":"Rwanda","currency":"RWF","cities":["Kigali","Musanze","Rubavu"]},
+    {"code":"ZA","name":"Afrique du Sud","currency":"ZAR","cities":["Johannesburg","Le Cap","Durban"]},
+    {"code":"MA","name":"Maroc","currency":"MAD","cities":["Casablanca","Rabat","Marrakech"]},
+    {"code":"EG","name":"Égypte","currency":"EGP","cities":["Le Caire","Alexandrie","Gizeh"]}
+  ],
+  "design_rules": [
+    "Le Burkina Faso est uniquement la zone de départ, jamais la limite du monde.",
+    "Une sauvegarde unique conserve identité, études, diplômes, argent, inventaire, relations et historique lors des voyages.",
+    "Chaque pays doit avoir ses propres villes, monnaie, établissements, activités, culture et coût de la vie.",
+    "Les itinéraires et tarifs du prototype sont fictifs et doivent être remplacés ou équilibrés avant publication.",
+    "Les règles de visa et de frontière doivent être vérifiées avant toute représentation réaliste."
+  ]
+}
