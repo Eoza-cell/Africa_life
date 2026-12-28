@@ -124,8 +124,7 @@ func _spawn_neighborhood_residents() -> void:
 		PackedVector3Array([Vector3(2, 0.1, -1), Vector3(6, 0.1, -1), Vector3(8, 0.1, 3), Vector3(4, 0.1, 5)])
 	]
 	for index in range(routes.size()):
-		var resident := Node3D.new()
-		resident.set_script(load("res://scripts/npc_roamer.gd"))
+		var resident = load("res://scripts/npc_roamer.gd").new()
 		add_child(resident)
 		resident.setup(routes[index], outfits[index], 0.7 + float(index) * 0.08)
 
