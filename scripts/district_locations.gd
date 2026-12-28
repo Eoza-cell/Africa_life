@@ -1,18 +1,35 @@
 class_name DistrictLocations
 extends RefCounted
 
-const PLACES := [
-	{"id":"market","name":"Marché du quartier","position":Vector3(-17,0,-5),"radius":7.0,"description":"Étals de produits frais et petits commerces.","activities":["Acheter un repas","Discuter avec les commerçants"]},
-	{"id":"cafe","name":"Café – espace de vie","position":Vector3(18,0,-22),"radius":7.0,"description":"Un lieu pour se poser, étudier et rencontrer des habitants.","activities":["Prendre un repas","Rencontrer des habitants"]},
-	{"id":"clinic","name":"Centre de santé","position":Vector3(29,0,13),"radius":8.0,"description":"Un service de proximité pour prendre soin de soi.","activities":["Se reposer"]},
-	{"id":"school","name":"Lycée du quartier","position":Vector3(-29,0,13),"radius":8.0,"description":"Un établissement scolaire. Les activités pédagogiques seront développées progressivement.","activities":["Étudier"]},
-	{"id":"bus","name":"Arrêt de bus","position":Vector3(13,0,-3.2),"radius":5.0,"description":"Un point de départ pour les déplacements urbains.","activities":["Consulter les destinations"]}
-]
+const CITY_DATA_PATH := "res://data/ouagadougou.json"
+const CELL_SIZE := 48.0
+const INTERACTION_RADIUS := 15.0
+
+static func _sector_places() -> Array:
+	if not FileAccess.file_exists(CITY_DATA_PATH):
+		return []
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(CITY_DATA_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return []
+	var places: Array = []
+	for sector in parsed.get("sectors", []):
+		var map_position: Array = sector.get("map_position", [0, 0])
+		var position := Vector3(float(map_position[0]) * CELL_SIZE, 0.0, float(map_position[1]) * CELL_SIZE)
+		var identity := str(sector.get("identity", "Vie de quartier"))
+		places.append({
+			"id": "sector_" + str(sector.get("id", "")),
+			"name": str(sector.get("name", "Quartier")),
+			"position": position,
+			"radius": INTERACTION_RADIUS,
+			"description": "Bienvenue dans " + str(sector.get("name", "ce quartier")) + ".\nAmbiance : " + identity + ".\nLes services et lieux propres à ce secteur seront progressivement rendus interactifs.",
+			"activities": ["Découvrir le quartier", "Consulter les services"]
+		})
+	return places
 
 static func nearest_place(world_position: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance := INF
-	for place in PLACES:
+	for place in _sector_places():
 		var target: Vector3 = place["position"]
 		var distance := Vector2(world_position.x - target.x, world_position.z - target.z).length()
 		if distance <= float(place["radius"]) and distance < best_distance:
