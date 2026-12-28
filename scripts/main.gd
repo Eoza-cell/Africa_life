@@ -524,40 +524,45 @@ func _open_nearby_place() -> void:
 		if child is Button and child.text != "FERMER":
 			child.queue_free()
 	var box: VBoxContainer = interaction_panel.get_child(0)
-	for activity in current_place.get("activities", []):
-		var action_button := _button(str(activity), true)
-		action_button.pressed.connect(_perform_place_activity.bind(str(current_place.get("id", ""))))
+	for activity_value in current_place.get("activities", []):
+		var activity: Dictionary = activity_value
+		var action_button := _button(str(activity.get("label", "Activité")), true)
+		action_button.pressed.connect(_perform_place_activity.bind(
+			str(current_place.get("id", "")),
+			str(activity.get("action", "")),
+			str(activity.get("label", "Activité"))
+		))
 		box.add_child(action_button)
 	box.move_child(box.get_child(box.get_child_count() - 1), 2)
 
-func _perform_place_activity(place_id: String) -> void:
-	if place_id.begins_with("sector_"):
+func _perform_place_activity(place_id: String, action_id: String, activity_label: String) -> void:
+	if not place_id.begins_with("sector_"):
+		return
+	if action_id == "discover":
 		var history: Array = character_data.get("life_history", [])
-		history.append("Découverte du quartier : " + str(current_place.get("name", "Ouagadougou")))
+		var entry := "Découverte du quartier : " + str(current_place.get("name", "Ouagadougou"))
+		if not history.has(entry):
+			history.append(entry)
 		character_data["life_history"] = history
 		_set_status("Tu découvres " + str(current_place.get("name", "ce quartier")) + ".")
 		_save_game()
 		_refresh_dossier()
 		interaction_panel.visible = false
 		return
-	var action_id := ""
-	match place_id:
-		"market", "cafe":
-			action_id = "meal"
-		"clinic":
-			action_id = "rest"
-		"school":
-			action_id = "study"
-		"bus":
-			_set_status("Les lignes et déplacements en bus seront ajoutés dans une prochaine version.")
-			return
-	if action_id.is_empty():
+	if action_id == "services":
+		_set_status("Les services de ce quartier seront détaillés au fur et à mesure de leur mise en service.")
 		return
 	var result: Dictionary = LifeSystems.perform_action(character_data, action_id)
 	_set_status(str(result.get("message", "Action terminée.")))
 	if bool(result.get("ok", false)):
 		var history: Array = character_data.get("life_history", [])
-		history.append("%s : %s" % [str(current_place.get("name", "Lieu")), str(result.get("history", ""))])
+		history.append("%s — %s : %s" % [
+			str(current_place.get("name", "Lieu")),
+			activity_label,
+			str(result.get("history", result.get("message", "")))
+		])
+		while history.size() > 40:
+			history.pop_front()
 		character_data["life_history"] = history
 		_save_game()
 		_refresh_hud()
