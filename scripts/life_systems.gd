@@ -2,11 +2,12 @@ class_name LifeSystems
 extends RefCounted
 
 const ACTIONS := {
-	"meal": {"hours": 0.5, "cost": 1500, "energy": 4, "hunger": 38, "hydration": 8, "social": 0, "study": 0, "work": 0, "message": "Tu prends un repas. Tu te sens mieux."},
-	"rest": {"hours": 3.0, "cost": 0, "energy": 48, "hunger": -8, "hydration": -7, "social": 0, "study": 0, "work": 0, "message": "Tu prends le temps de récupérer."},
+	"meal": {"hours": 0.5, "cost": 1500, "energy": 4, "hunger": 38, "hydration": 8, "social": 0, "study": 0, "work": 0, "message": "Tu prends un repas dans le quartier."},
+	"water": {"hours": 0.1, "cost": 200, "energy": 0, "hunger": 0, "hydration": 32, "social": 0, "study": 0, "work": 0, "message": "Tu achètes de l'eau et prends quelques minutes pour boire."},
+	"rest": {"hours": 1.5, "cost": 0, "energy": 30, "hunger": -4, "hydration": -4, "social": 0, "study": 0, "work": 0, "message": "Tu fais une pause et récupères un peu d'énergie."},
 	"study": {"hours": 2.0, "cost": 0, "energy": -18, "hunger": -12, "hydration": -10, "social": -3, "study": 12, "work": 0, "message": "Tu avances dans tes révisions."},
 	"work": {"hours": 4.0, "cost": 0, "energy": -24, "hunger": -18, "hydration": -15, "social": 2, "study": 0, "work": 5000, "message": "Tu termines une mission ponctuelle et reçois ta rémunération."},
-	"social": {"hours": 1.5, "cost": 1000, "energy": -8, "hunger": -6, "hydration": -5, "social": 28, "study": 0, "work": 0, "message": "Tu sors et échanges avec des habitants du quartier."}
+	"social": {"hours": 1.5, "cost": 1000, "energy": -8, "hunger": -6, "hydration": -5, "social": 28, "study": 0, "work": 0, "message": "Tu échanges avec des habitants et développes ton réseau."}
 }
 
 static func format_hour(value: float) -> String:
