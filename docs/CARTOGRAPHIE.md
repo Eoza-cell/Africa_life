@@ -1,28 +1,67 @@
-# Cartographie — Ouagadougou et extension africaine
+# Cartographie réelle — AFRICA LIFE
 
-## Objectif
+## Vision géographique
 
-Construire un monde de jeu inspiré de la géographie réelle : quartiers, routes, carrefours, marchés, établissements, espaces publics et repères urbains.
+AFRICA LIFE se déroule dans l'Afrique de l'Ouest contemporaine. Le monde doit reprendre la géographie réelle, et non une carte inventée : frontières nationales, côtes, fleuves, routes, villes, quartiers, localités et principaux lieux publics.
 
-## Source cartographique
+Le périmètre initial de conception comprend les 16 pays généralement classés en Afrique de l'Ouest :
+- Bénin
+- Burkina Faso
+- Cabo Verde
+- Côte d'Ivoire
+- Gambie
+- Ghana
+- Guinée
+- Guinée-Bissau
+- Liberia
+- Mali
+- Mauritanie
+- Niger
+- Nigeria
+- Sénégal
+- Sierra Leone
+- Togo
 
-Le projet privilégiera les données ouvertes d'**OpenStreetMap (OSM)** pour les routes et les éléments géographiques. Les données OSM sont disponibles sous licence ODbL et nécessitent une attribution visible. La mention prévue dans le jeu est :
+La première zone de production sera Ouagadougou et ses environs. L'extension se fera ensuite pays par pays, sans prétendre que toute la région est déjà construite.
 
-"© les contributeurs OpenStreetMap"
+## Source des données et précision
 
-La carte et l'interface 3D seront dessinées dans le style propre à AFRICA LIFE. Le projet ne copie pas les tuiles, les styles graphiques ou l'habillage de Google Maps.
+La référence géographique sera OpenStreetMap (OSM), et non une copie des images ou des tuiles Google Maps. Les données OSM permettent de travailler avec les géométries géographiques des routes, limites administratives, cours d'eau, bâtiments et lieux cartographiés. Les données disponibles et leur niveau de détail varient selon les secteurs : chaque zone devra être vérifiée et complétée.
 
-## Méthode de production
+Google Maps peut servir à l'utilisateur comme outil de repérage visuel indépendant, mais ses images, tuiles et données ne seront pas copiées, extraites en masse ou retracées dans les fichiers du jeu. Il ne faut pas mélanger des données Google protégées dans une base dérivée OSM.
 
-1. Définir les limites de la première zone jouable de Ouagadougou.
-2. Extraire les données OSM nécessaires pour cette zone en respectant les conditions d'utilisation.
-3. Convertir les routes et points d'intérêt en données de jeu.
-4. Construire les routes, trottoirs, parcelles et bâtiments comme éléments 3D optimisés.
-5. Vérifier et corriger les lieux importants avec des références locales.
-6. Charger les quartiers séparément pour limiter la mémoire utilisée sur Android.
+Données à intégrer progressivement :
+1. Limites des pays et divisions administratives.
+2. Réseau routier et chemins, avec leur classification.
+3. Villes, communes, quartiers et villages.
+4. Fleuves, lacs, relief et littoral.
+5. Bâtiments et emprises cartographiées lorsqu'elles existent.
+6. Points d'intérêt vérifiés : établissements, marchés, hôpitaux, gares, aéroports et administrations.
 
-## Important
+## Conversion en monde 3D
 
-Les données cartographiques ne donnent pas automatiquement des bâtiments 3D réalistes ou leurs intérieurs. Les façades, commerces, logements et lieux visitables devront être créés ou modélisés pour le jeu.
+- Conserver les coordonnées géographiques d'origine dans les fichiers source.
+- Définir une projection métrique adaptée à chaque zone afin de convertir latitude/longitude en coordonnées de jeu.
+- Construire les routes à partir des géométries réelles, en conservant leur hiérarchie et leurs intersections.
+- Utiliser les empreintes OSM disponibles pour placer les bâtiments ; ne pas inventer une précision de façade ou d'intérieur que la source ne fournit pas.
+- Créer les intérieurs et les détails non cartographiés comme contenu original du jeu.
+- Conserver les identifiants de source et la date d'extraction pour pouvoir mettre les données à jour.
 
-Les tuiles de cartes en ligne ne doivent pas être téléchargées en masse ni intégrées au jeu sans respecter les conditions du fournisseur. Le prototype actuel utilise encore une scène de quartier fictive et simplifiée ; ce n'est pas encore la carte réelle de Ouagadougou.
+## Monde ouvert multi-pays
+
+Le joueur pourra choisir sa ville de départ et se déplacer librement dans les zones ouvertes. Les frontières seront représentées à leur emplacement réel. Les passages entre pays, contrôles, transports et formalités seront des systèmes de jeu distincts, sans transformer les frontières en simples téléportations.
+
+La carte complète ne sera pas chargée en permanence sur Android. Le monde sera découpé en régions et quartiers :
+- chargement de la zone proche du joueur ;
+- déchargement des cellules éloignées ;
+- niveaux de détail selon la distance ;
+- collisions simplifiées ;
+- limitation des objets actifs et des PNJ simulés hors écran.
+
+## Attribution et licence
+
+Les données OSM sont publiées sous Open Database License (ODbL). Le jeu affichera une attribution lisible, par exemple « Données cartographiques © les contributeurs OpenStreetMap », avec un accès à https://www.openstreetmap.org/copyright. Les obligations applicables aux bases dérivées et à leur redistribution devront être respectées.
+
+## État réel du prototype
+
+Le quartier 3D actuel est encore une maquette provisoire générée par primitives. Il ne correspond pas à la géographie exacte de Ouagadougou. Aucun pays, réseau routier régional ni ensemble de frontières n'est encore intégré dans la scène jouable. Cette documentation fixe la direction technique ; elle ne signifie pas que la carte régionale est déjà réalisée.
