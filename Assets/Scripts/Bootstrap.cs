@@ -20,6 +20,10 @@ namespace AfricaLife
         void Start()
         {
             Application.targetFrameRate=30;
+            Physics.gravity = new Vector3(0f, -9.81f, 0f);
+            Physics.defaultSolverIterations = 8;
+            Physics.defaultSolverVelocityIterations = 2;
+            Physics.autoSyncTransforms = false;
             QualitySettings.vSyncCount=0;
             SaveSystem.Load();
             if(generatePrototypeWorld)
