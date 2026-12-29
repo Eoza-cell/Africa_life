@@ -1,4 +1,4 @@
-using UnityEngine;
+using UnityEngine;\nusing AfricaLife.Rendering;
 
 namespace AfricaLife.World
 {
@@ -30,10 +30,10 @@ namespace AfricaLife.World
             }
         }
 
-        void CreateBuilding(string label,Vector3 pos,Vector3 size)
+        bool GroundMaterialsReady() => OuagaGraphics.Ground != null;\n\n        void CreateBuilding(string label,Vector3 pos,Vector3 size)
         {
             var go=CreateBox(label,pos+Vector3.up*(size.y/2),size,buildingMaterial,true);
-            go.AddComponent<BoxCollider>();
+
         }
 
         GameObject CreateBox(string label,Vector3 pos,Vector3 size,Material mat,bool collider)
