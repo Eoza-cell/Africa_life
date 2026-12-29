@@ -2,7 +2,7 @@ using UnityEngine;
 using AfricaLife.World;
 using AfricaLife.Player;
 using AfricaLife.CameraSystem;
-using AfricaLife.Systems;
+using AfricaLife.Systems;\nusing AfricaLife.Rendering;
 
 namespace AfricaLife
 {
@@ -42,7 +42,7 @@ namespace AfricaLife
             player.AddComponent<ThirdPersonController>();
             var cameraObject=new GameObject("Camera troisième personne");
             var cam=cameraObject.AddComponent<Camera>();
-            cam.fieldOfView=65; cam.nearClipPlane=.1f; cam.farClipPlane=350;
+            cameraObject.tag = "MainCamera";\n            cam.fieldOfView=65; cam.nearClipPlane=.1f; cam.farClipPlane=350;\n            OuagaGraphics.SetupCamera(cam);
             cameraObject.AddComponent<AudioListener>();
             var follow=cameraObject.AddComponent<ThirdPersonCamera>(); follow.target=player.transform;
             player.GetComponent<ThirdPersonController>().cameraTransform=cameraObject.transform;
