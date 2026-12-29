@@ -8,6 +8,8 @@ namespace AfricaLife.World
         public Material roadMaterial;
         public Material buildingMaterial;
         public Material vegetationMaterial;
+        PhysicMaterial groundPhysics;
+        PhysicMaterial buildingPhysics;
 
         public void Build()
         {
@@ -30,6 +32,22 @@ namespace AfricaLife.World
             }
         }
 
+        void CreateSurfacePhysics()
+        {
+            groundPhysics = new PhysicMaterial("Laterite - traction")
+            {
+                dynamicFriction = .82f, staticFriction = .9f, bounciness = 0f,
+                frictionCombine = PhysicMaterialCombine.Average,
+                bounceCombine = PhysicMaterialCombine.Minimum
+            };
+            buildingPhysics = new PhysicMaterial("Beton - traction")
+            {
+                dynamicFriction = .68f, staticFriction = .76f, bounciness = 0f,
+                frictionCombine = PhysicMaterialCombine.Average,
+                bounceCombine = PhysicMaterialCombine.Minimum
+            };
+        }
+
         bool GroundMaterialsReady() => OuagaGraphics.Ground != null;\n\n        void CreateBuilding(string label,Vector3 pos,Vector3 size)
         {
             var go=CreateBox(label,pos+Vector3.up*(size.y/2),size,buildingMaterial,true);
@@ -41,6 +59,8 @@ namespace AfricaLife.World
             var go=GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name=label; go.transform.SetParent(transform); go.transform.position=pos; go.transform.localScale=size;
             if(mat) go.GetComponent<Renderer>().sharedMaterial=mat;
+            var box = go.GetComponent<Collider>();
+            if (box && collider) box.material = label.Contains("Sol") ? groundPhysics : buildingPhysics;
             if(!collider) { var c=go.GetComponent<Collider>(); if(c) Destroy(c); }
             return go;
         }
